@@ -149,3 +149,85 @@ SIHO_EXPORT_SECRET  포탈의 PUBLIC_STATS_SECRET 과 같은 값
 두어야 합니다. 워크플로가 `decoctions.json` 을 main 에 커밋하기 때문입니다.
 
 바로 확인하려면 `Actions → 탕전 실적 갱신 → Run workflow`.
+
+## 검색 등록과 색인 (SEO)
+
+### 대표 주소
+
+대표 주소는 `https://thesiho.kr` 입니다 (https · www 없음). 모든 페이지의
+canonical, Open Graph, 사이트맵, 구조화 데이터가 이 주소를 씁니다.
+
+**⚠ 아직 안 된 것 — www 주소가 리다이렉트되지 않습니다.**
+`https://www.thesiho.kr/` 과 `https://thesiho.kr/` 이 **둘 다 200 으로 같은
+내용**을 주고 있습니다. 검색엔진에는 같은 사이트가 두 벌로 보입니다.
+
+이것은 **코드로 고칠 수 없습니다.** `_redirects` 파일은 경로만 보고
+호스트명은 못 봅니다(Cloudflare 문서상 domain-level redirect 미지원).
+Cloudflare 대시보드에서 설정해야 합니다.
+
+1. DNS → `www` 에 **프록시 켠(주황 구름)** A 레코드 `192.0.2.0` 추가
+   (실제로 연결되지 않는 자리표시 주소입니다. 리다이렉트 규칙이 걸리려면
+   프록시된 DNS 레코드가 있어야 합니다)
+2. Rules → Overview → Create rule → **Redirect Rule**
+   - When incoming requests match: **Wildcard pattern**
+     Request URL `https://www.thesiho.kr/*`
+   - Then: Target URL `https://thesiho.kr/${1}`
+   - Status code **301**, Preserve query string 켜기
+   - 처음에는 302 로 두고 확인한 뒤 301 로 바꾸는 편이 안전합니다
+     (브라우저가 301 을 캐시합니다)
+3. SSL/TLS → Edge Certificates → **Always Use HTTPS** 켜기 (http → https)
+
+확인:
+
+```
+curl -I https://www.thesiho.kr/autonomic/
+# 301 과 location: https://thesiho.kr/autonomic/ 가 나와야 합니다
+```
+
+### 사이트맵
+
+`https://thesiho.kr/sitemap-index.xml` (robots.txt 에 적혀 있습니다).
+`sitemap.xml` 은 없습니다 — 서치콘솔·서치어드바이저에는 index 주소를
+넣으세요.
+
+`lastmod` 는 그 페이지를 만드는 소스 파일의 **마지막 커밋 날짜**입니다
+(`astro.config.mjs`). 날짜를 못 찾으면 지어내지 않고 생략하며, 빌드
+로그에 `[sitemap] lastmod — 넣음 N개, 생략 M개` 로 찍힙니다. 생략이
+0 이 아니면 빌드 환경의 git 이력이 얕은 것이니 확인하세요.
+
+### 검색엔진 소유확인 코드
+
+`src/layouts/Base.astro` 가 빌드할 때 환경변수에서 읽습니다.
+**값이 없으면 태그 자체를 내보내지 않습니다.**
+
+| 환경변수 | 쓰임 | 지금 상태 |
+| --- | --- | --- |
+| `NAVER_SITE_VERIFICATION` | 네이버 서치어드바이저 | 코드에 기본값이 들어 있어 안 넣어도 됩니다 |
+| `GOOGLE_SITE_VERIFICATION` | Google Search Console | **아직 없음.** 넣어야 구글 소유확인이 됩니다 |
+
+넣는 곳: Cloudflare 대시보드 → Compute → `thesiho` → Settings →
+Variables and Secrets → **Variable** 로 추가 → 재배포.
+
+로컬에서 확인하려면:
+
+```
+GOOGLE_SITE_VERIFICATION=받은코드 npm run build
+grep google-site-verification dist/index.html
+```
+
+### 이미지
+
+`public/images/` 의 사진은 **긴 변 1600px WebP** 로 올립니다. 화면에서
+가장 크게 쓰이는 자리가 1500px 남짓이라 그 이상은 전송 낭비입니다.
+
+```
+convert 원본.jpg -resize '1600x1600>' -quality 80 -define webp:method=6 \
+  -strip public/images/이름.webp
+```
+
+`width`/`height` 는 손으로 적지 마세요. `imgSize()`(`src/lib/img.ts`)가
+파일 헤더에서 실제 크기를 읽습니다. 손으로 적으면 사진을 다시 뽑았을 때
+값이 어긋나고, 그만큼 화면이 밀립니다(CLS).
+
+`og-image.jpg` 는 WebP 로 바꾸지 마세요 — 일부 SNS 미리보기가 WebP 를
+못 읽습니다.

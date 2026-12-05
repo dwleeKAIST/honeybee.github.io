@@ -8,10 +8,9 @@
 //     조제가 있었던 날 7일입니다(원장 요청)
 import Base from '../layouts/Base.astro';
 import { clinic } from '../data/clinic';
-import { img, photos } from '../lib/img';
+import { img, photos, imgSize } from '../lib/img';
 import { getCollection } from 'astro:content';
 import PromoBanner from '../components/PromoBanner.astro';
-import DecoctionTicker from '../components/DecoctionTicker.astro';
 import { decoctions, hasDecoctions, formatDay } from '../data/decoctions';
 
 const treatments = (await getCollection('treatments')).sort(
@@ -161,8 +160,8 @@ const spanText =
         <img
           src={heroPhoto}
           alt="시호한의원 진료실에서 한의사가 환자의 맥을 짚으며 상담하는 모습"
-          width="2000"
-          height="1500"
+          width={imgSize(heroPhoto)?.width}
+          height={imgSize(heroPhoto)?.height}
           loading="eager"
           fetchpriority="high"
         />
@@ -202,7 +201,13 @@ const spanText =
       <article class={`care-row${c.photo ? (i % 2 ? ' flip' : '') : ' no-photo'}`}>
         {c.photo && (
           <div class="care-media">
-            <img src={c.photo} alt={c.alt} width={c.w} height={c.h} loading="lazy" />
+            <img
+              src={c.photo}
+              alt={c.alt}
+              width={imgSize(c.photo)?.width ?? c.w}
+              height={imgSize(c.photo)?.height ?? c.h}
+              loading="lazy"
+            />
           </div>
         )}
         <div class="care-text">
@@ -251,8 +256,8 @@ const spanText =
         <img
           src={backPhoto}
           alt="시호한의원에서 한의사가 환자의 등에 침을 놓는 모습"
-          width="2000"
-          height="1500"
+          width={imgSize(backPhoto)?.width}
+          height={imgSize(backPhoto)?.height}
           loading="lazy"
         />
       </figure>
@@ -270,7 +275,13 @@ const spanText =
     <div class="docs-grid">
       <article class="doc">
         {kimPhoto && (
-          <img src={kimPhoto} alt="시호한의원 김은미 대표원장" loading="lazy" />
+          <img
+            src={kimPhoto}
+            alt="시호한의원 김은미 대표원장"
+            width={imgSize(kimPhoto)?.width}
+            height={imgSize(kimPhoto)?.height}
+            loading="lazy"
+          />
         )}
         <h3>김은미 <span>대표원장</span></h3>
         <p class="doc-cred">한방내과 전문의 (보건복지부)</p>
@@ -282,7 +293,13 @@ const spanText =
       </article>
       <article class="doc">
         {parkPhoto && (
-          <img src={parkPhoto} alt="시호한의원 박종규 진료원장" loading="lazy" />
+          <img
+            src={parkPhoto}
+            alt="시호한의원 박종규 진료원장"
+            width={imgSize(parkPhoto)?.width}
+            height={imgSize(parkPhoto)?.height}
+            loading="lazy"
+          />
         )}
         <h3>박종규 <span>진료원장</span></h3>
         <p class="doc-cred">근골격계 초음파 · 추나</p>
@@ -318,8 +335,8 @@ const spanText =
         <img
           src={brewPhoto}
           alt="시호한의원 원내 조제탕전실의 탕전기"
-          width="1333"
-          height="2000"
+          width={imgSize(brewPhoto)?.width}
+          height={imgSize(brewPhoto)?.height}
           loading="lazy"
         />
       </figure>
@@ -336,8 +353,8 @@ const spanText =
           <img
             src={spaceBig}
             alt="시호한의원 접수 데스크와 대기 공간"
-            width="2000"
-            height="1333"
+            width={imgSize(spaceBig)?.width}
+            height={imgSize(spaceBig)?.height}
             loading="lazy"
           />
           <figcaption>접수 데스크와 대기 공간</figcaption>
@@ -346,7 +363,13 @@ const spanText =
       <div class="space-side">
         {spaceSide.filter((s) => s.src).map((s) => (
           <figure style={`--r:${s.ratio}`}>
-            <img src={s.src} alt={`시호한의원 ${s.t}`} loading="lazy" />
+            <img
+              src={s.src}
+              alt={`시호한의원 ${s.t}`}
+              width={imgSize(s.src)?.width}
+              height={imgSize(s.src)?.height}
+              loading="lazy"
+            />
             <figcaption>{s.t}</figcaption>
           </figure>
         ))}
@@ -395,8 +418,8 @@ const spanText =
           <img
             src={windowPhoto}
             alt="시호한의원 조제탕전실 명패와 안을 볼 수 있는 창"
-            width="2000"
-            height="1333"
+            width={imgSize(windowPhoto)?.width}
+            height={imgSize(windowPhoto)?.height}
             loading="lazy"
           />
         </figure>
@@ -458,8 +481,8 @@ const spanText =
     </ul>
   </section>
 
-  {/* 기존 조제 현황 띠는 그대로 둡니다. 데이터 연동이 여기에 걸려 있습니다. */}
-  <DecoctionTicker />
+  {/* 조제 현황 띠는 Base.astro 가 모든 페이지에 그립니다. 여기서 또
+      부르면 홈에만 두 번 나오고 id="ledger-heading" 이 중복됩니다. */}
 
   {/* 모바일 하단 고정 예약 — 꼬리말을 가리지 않도록 body 아래 여백을 줍니다 */}
   <div class="book-bar">

@@ -39,8 +39,52 @@ const clinicLd = {
     ? { openingHours: clinic.hours.flatMap((h) => h.schema) }
     : {}),
 };
-const allLd = [clinicLd, ...jsonLd];
+
 const canonical = new URL(Astro.url.pathname, Astro.site);
+
+// 소유확인 코드. 빌드할 때 환경변수에서 읽습니다.
+const NAVER_DEFAULT = '3a5ba32cf6c0ac8e23042b733930b988dd447ff3';
+const naverVerification =
+  import.meta.env.NAVER_SITE_VERIFICATION ?? NAVER_DEFAULT;
+const googleVerification = import.meta.env.GOOGLE_SITE_VERIFICATION ?? '';
+
+// ── 이동 경로(BreadcrumbList) ───────────────────────────────────
+// 검색결과에서 주소 대신 '시호한의원 › 진료 안내 › 약침' 처럼 보여 줍니다.
+// 중간 단계가 있는 주소는 아래 표에 이름을 적어 둡니다. 새 하위 폴더를
+// 만들면 여기에도 한 줄 추가하세요 (없으면 그 단계를 건너뜁니다).
+const SECTION_NAMES: Record<string, string> = {
+  treatments: '진료 안내',
+  columns: '건강칼럼',
+  rhinitis: '코편안 클리닉 · 비염',
+  'menstrual-pain': '월경통 · PMS',
+  'student-care': '수험생 클리닉',
+};
+
+const segments = Astro.url.pathname.split('/').filter(Boolean);
+const crumbs = [{ name: clinic.name, url: new URL('/', Astro.site).href }];
+segments.forEach((seg, i) => {
+  const url = new URL('/' + segments.slice(0, i + 1).join('/') + '/', Astro.site).href;
+  // 마지막 조각은 이 페이지이므로 페이지 제목을 그대로 씁니다
+  const name = i === segments.length - 1 ? title : SECTION_NAMES[seg];
+  if (name) crumbs.push({ name, url });
+});
+const breadcrumbLd =
+  !noindex && crumbs.length > 1
+    ? [
+        {
+          '@context': 'https://schema.org',
+          '@type': 'BreadcrumbList',
+          itemListElement: crumbs.map((c, i) => ({
+            '@type': 'ListItem',
+            position: i + 1,
+            name: c.name,
+            item: c.url,
+          })),
+        },
+      ]
+    : [];
+
+const allLd = [clinicLd, ...breadcrumbLd, ...jsonLd];
 
 // 주 메뉴. 현재 경로로 시작하면 활성 표시합니다.
 const nav = [
@@ -65,19 +109,29 @@ const isCurrent = (href: string) =>
     <title>{title} | {clinic.name}</title>
     <meta name="description" content={description} />
     {noindex && <meta name="robots" content="noindex, follow" />}
-    <link rel="canonical" href={canonical} />
-    {/* 네이버 서치어드바이저 사이트 소유확인. 검색 등록 유지에 필요하므로 지우지 마세요. */}
-    <meta
-      name="naver-site-verification"
-      content="3a5ba32cf6c0ac8e23042b733930b988dd447ff3"
-    />
+    {!noindex && <link rel="canonical" href={canonical} />}
+    {/*
+      검색엔진 사이트 소유확인.
+      네이버 코드는 이미 등록돼 있어 기본값으로 둡니다 — 지우면 서치
+      어드바이저 등록이 풀립니다. 구글 코드는 아직 없어, 환경변수
+      GOOGLE_SITE_VERIFICATION 을 넣으면 그때 태그가 나갑니다.
+      값이 없으면 태그 자체를 내보내지 않습니다.
+      넣는 곳: Cloudflare 대시보드 → Compute → thesiho → Settings →
+      Variables and Secrets. 자세한 절차는 README 참고.
+    */}
+    {naverVerification && (
+      <meta name="naver-site-verification" content={naverVerification} />
+    )}
+    {googleVerification && (
+      <meta name="google-site-verification" content={googleVerification} />
+    )}
     <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="icon" href="/images/logo-mark.png" type="image/png" />
     <link rel="apple-touch-icon" href="/images/apple-touch-icon.png" />
     <meta property="og:title" content={`${title} | ${clinic.name}`} />
     <meta property="og:description" content={description} />
     <meta property="og:type" content="website" />
-    <meta property="og:url" content={canonical} />
+    {!noindex && <meta property="og:url" content={canonical} />}
     <meta property="og:image" content={new URL('/images/og-image.jpg', Astro.site)} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />

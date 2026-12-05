@@ -10,7 +10,7 @@
 //
 // ⚠ 환자가 찍힌 사진, 이름·처방전·연락처가 보이는 사진은 올리지
 //    마세요. 의료법 제19조(비밀 누설 금지), 개인정보보호법 제23조.
-import { img } from '../lib/img';
+import { img, imgSize } from '../lib/img';
 
 interface Item {
   /** photos 의 값(확장자 없는 파일 이름) */
@@ -27,8 +27,11 @@ interface Props {
 }
 const { items, caption, wide = false } = Astro.props;
 
+// 실제 가로·세로를 같이 읽습니다. 격자(.grid)는 CSS 에서 4:3 으로
+// 잘라 자리를 미리 잡지만, 한 장짜리는 비율이 제각각이라 파일에서
+// 읽은 값을 width/height 로 적어야 글이 밀리지 않습니다 (CLS).
 const shown = items
-  .map((it) => ({ ...it, src: img(it.name) }))
+  .map((it) => ({ ...it, src: img(it.name), size: imgSize(it.name) }))
   .filter((it) => it.src);
 const many = shown.length > 1;
 // 열 수는 사진 수에 맞춥니다. 두 장인데 3열이면 오른쪽 한 칸이 비어
@@ -41,7 +44,16 @@ const cols = Math.min(shown.length, 3);
     class={[ 'shots', many && 'grid', !many && wide && 'wide' ].filter(Boolean).join(' ')}
     style={many ? `--cols:${cols}` : undefined}
   >
-    {shown.map((s) => <img src={s.src} alt={s.alt} loading="lazy" />)}
+    {shown.map((s) => (
+      <img
+        src={s.src}
+        alt={s.alt}
+        width={s.size?.width}
+        height={s.size?.height}
+        loading="lazy"
+        decoding="async"
+      />
+    ))}
     {caption && <figcaption>{caption}</figcaption>}
   </figure>
 )}

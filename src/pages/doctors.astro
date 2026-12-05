@@ -1,6 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
-import { img, photos } from '../lib/img';
+import { img, photos, imgSize } from '../lib/img';
 import { clinic } from '../data/clinic';
 
 const photoTogether = img(photos.together);
@@ -139,6 +139,8 @@ const jsonLd = [
       class="place-photo doc-photo"
       src={photoTogether}
       alt="시호한의원 박종규 진료원장과 김은미 대표원장 — 한의사 2인 진료, 통증·자율신경·비염"
+      width={imgSize(photoTogether)?.width}
+      height={imgSize(photoTogether)?.height}
       loading="lazy"
     />
   )}
@@ -148,6 +150,8 @@ const jsonLd = [
       class="place-photo doc-photo"
       src={photoConsult}
       alt="김은미 대표원장이 진료실에서 환자를 진찰하는 모습"
+      width={imgSize(photoConsult)?.width}
+      height={imgSize(photoConsult)?.height}
       loading="lazy"
     />
   )}
@@ -200,6 +204,8 @@ const jsonLd = [
         class="schedule-img"
         src={photoSchedule}
         alt="시호한의원 진료시간표 — 평일 09:30~20:00, 수요일 09:30~21:00, 토요일 09:30~14:00, 점심시간 12:30~14:00"
+        width={imgSize(photoSchedule)?.width}
+        height={imgSize(photoSchedule)?.height}
         loading="lazy"
       />
     )}
@@ -212,7 +218,13 @@ const jsonLd = [
           화면 크기에 맞춰 줄도 바뀝니다. */}
       <div class="head">
         {d.photo && (
-          <img src={d.photo} alt={`시호한의원 ${d.name} ${d.role}`} loading="lazy" />
+          <img
+            src={d.photo}
+            alt={`시호한의원 ${d.name} ${d.role}`}
+            width={imgSize(d.photo)?.width}
+            height={imgSize(d.photo)?.height}
+            loading="lazy"
+          />
         )}
         <div class="name">
           <h2>{d.name} <span>{d.role}</span></h2>
