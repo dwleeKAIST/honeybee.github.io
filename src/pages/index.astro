@@ -46,6 +46,16 @@ const symptoms = [
   { href: '/student-care/', t: '수험생 컨디션' },
 ];
 
+// 첫 화면 예약 버튼 아래 한 줄. '21:00' → '21시' 처럼 사람이 읽는 꼴로
+// 바꿔 쓰되, 숫자는 clinic.hours 에서 끌어옵니다 (시간표를 고치면 따라감)
+const hourOnly = (t: string) => `${Number(t.split(':')[0])}시`;
+const satHours = clinic.hours.find((h) => h.days === '토');
+const heroFacts = [
+  `수요일 ${hourOnly(clinic.wednesdayClose)} 야간진료`,
+  `토요일 점심없이 ${hourOnly(satHours?.close ?? '14:00')} 진료`,
+  '침 · 추나 · 첩약 건강보험 적용',
+];
+
 const care = [
   {
     no: '01',
@@ -56,6 +66,7 @@ const care = [
       { href: '/treatments/dochim/', t: '도침치료' },
       { href: '/treatments/yakchim/', t: '약침 · 초음파약침' },
       { href: '/treatments/chuna/', t: '추나요법' },
+      { href: null, t: '체외충격파' },
     ],
     photo: cuppingPhoto,
     alt: '시호한의원 치료실에서 환자의 등에 부항을 붙인 모습',
@@ -138,6 +149,9 @@ const spanText =
       <p class="hero-cta">
         <a class="cta lg" href={clinic.links.naverBooking}>진료 예약하기</a>
       </p>
+      <ul class="hero-facts">
+        {heroFacts.map((f) => <li>{f}</li>)}
+      </ul>
       <p class="hero-sub">
         전화로도 예약하실 수 있습니다 <a href={`tel:${clinic.phone}`}>{clinic.phone}</a>
       </p>
@@ -197,7 +211,7 @@ const spanText =
           <p>{c.body}</p>
           <ul class="care-links">
             {c.links.map((l) => (
-              <li><a href={l.href}>{l.t}</a></li>
+              <li>{l.href ? <a href={l.href}>{l.t}</a> : l.t}</li>
             ))}
           </ul>
         </div>
@@ -494,6 +508,15 @@ const spanText =
       margin: 0 0 2rem;
     }
     .hero-cta { margin: 0 0 0.9rem; }
+    .hero-facts {
+      margin: 0 0 0.75rem; padding: 0; list-style: none;
+      font-family: var(--sans); font-size: 0.9rem; color: var(--ink-soft);
+      display: flex; flex-wrap: wrap; column-gap: 0.55rem; row-gap: 0.2rem;
+    }
+    .hero-facts li { word-break: keep-all; }
+    .hero-facts li:not(:last-child)::after {
+      content: '·'; margin-left: 0.55rem; color: var(--line);
+    }
     .hero-sub { margin: 0; font-size: 0.92rem; color: var(--ink-soft); }
     .cta.lg { padding: 0.95rem 2.1rem; font-size: 1.02rem; }
     .hero-media {
