@@ -1,7 +1,7 @@
 // public/images/ 에 파일이 있으면 경로를, 없으면 null을 돌려줍니다.
 // 사진을 나중에 올려도 되도록, 파일이 없으면 그 자리를 비워 둡니다.
 // 빌드는 프로젝트 루트에서 실행되므로 cwd 기준으로 확인합니다.
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 // 확장자를 신경 쓰지 않아도 되도록, 이름이 같으면 아래 순서로 찾습니다.
@@ -171,3 +171,72 @@ export const photos = {
   decoctionBrewing: 'decoction-brewing',
   decoctionPacked: 'decoction-packed',
 } as const;
+
+/**
+ * 이미지의 실제 가로·세로를 읽습니다 (빌드할 때 파일 헤더만 읽습니다).
+ *
+ * 왜 필요한가
+ *   <img> 에 width/height 가 없으면 브라우저가 사진을 다 받을 때까지
+ *   높이를 모릅니다. 그동안 아래 글이 위로 올라와 있다가 사진이 뜨면서
+ *   툭 밀립니다(CLS). 읽던 줄을 놓치고, 검색 순위에도 반영됩니다.
+ *
+ * 외부 라이브러리를 쓰지 않고 헤더만 직접 읽습니다. 읽지 못하면
+ * null 을 돌려주고, 쓰는 쪽에서 속성을 빼면 됩니다.
+ */
+export function imgSize(
+  name: string,
+): { width: number; height: number } | null {
+  const rel = /^\//.test(name) ? name : (img(name) ?? '');
+  if (!rel) return null;
+  const file = join(process.cwd(), 'public', rel.replace(/^\//, ''));
+  if (!existsSync(file)) return null;
+  let b: Buffer;
+  try {
+    b = readFileSync(file);
+  } catch {
+    return null;
+  }
+
+  // PNG — IHDR 가 항상 맨 앞에 옵니다
+  if (b.length > 24 && b.toString('ascii', 1, 4) === 'PNG') {
+    return { width: b.readUInt32BE(16), height: b.readUInt32BE(20) };
+  }
+
+  // WebP — RIFF 컨테이너. VP8 / VP8L / VP8X 세 가지가 있습니다
+  if (b.length > 30 && b.toString('ascii', 0, 4) === 'RIFF' &&
+      b.toString('ascii', 8, 12) === 'WEBP') {
+    const kind = b.toString('ascii', 12, 16);
+    if (kind === 'VP8 ') {
+      return {
+        width: b.readUInt16LE(26) & 0x3fff,
+        height: b.readUInt16LE(28) & 0x3fff,
+      };
+    }
+    if (kind === 'VP8L') {
+      const n = b.readUInt32LE(21);
+      return { width: (n & 0x3fff) + 1, height: ((n >> 14) & 0x3fff) + 1 };
+    }
+    if (kind === 'VP8X') {
+      const r24 = (o: number) => b[o] | (b[o + 1] << 8) | (b[o + 2] << 16);
+      return { width: r24(24) + 1, height: r24(27) + 1 };
+    }
+    return null;
+  }
+
+  // JPEG — SOF0~SOF15 표지를 찾아 갑니다 (SOF4·SOF8·SOF12 는 크기가 아님)
+  if (b.length > 4 && b[0] === 0xff && b[1] === 0xd8) {
+    let i = 2;
+    while (i + 9 < b.length) {
+      if (b[i] !== 0xff) {
+        i += 1;
+        continue;
+      }
+      const m = b[i + 1];
+      if (m >= 0xc0 && m <= 0xcf && m !== 0xc4 && m !== 0xc8 && m !== 0xcc) {
+        return { width: b.readUInt16BE(i + 7), height: b.readUInt16BE(i + 5) };
+      }
+      i += 2 + b.readUInt16BE(i + 2);
+    }
+  }
+  return null;
+}

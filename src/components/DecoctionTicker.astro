@@ -26,7 +26,7 @@
 //   더 길게 걸칩니다. 실제로 조제일 7일이 달력 11일에 걸친 적이
 //   있습니다. 그래서 문장에 실제 기간을 함께 적습니다.
 import { decoctions, hasDecoctions, formatDay } from '../data/decoctions';
-import { img, photos } from '../lib/img';
+import { img, photos, imgSize } from '../lib/img';
 
 const { items, total } = decoctions;
 
@@ -130,7 +130,14 @@ const byLabel = [...items
     {roomPhotos.length > 0 && (
       <div class="ledger-photos">
         {roomPhotos.map((ph) => (
-          <img src={ph.src} alt={ph.alt} loading="lazy" />
+          <img
+            src={ph.src}
+            alt={ph.alt}
+            width={imgSize(ph.src)?.width}
+            height={imgSize(ph.src)?.height}
+            loading="lazy"
+            decoding="async"
+          />
         ))}
       </div>
     )}
