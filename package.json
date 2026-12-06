@@ -9,7 +9,9 @@
     "build": "astro build",
     "preview": "astro preview",
     "check:decoctions": "node scripts/check-decoction-states.mjs",
-    "check:text": "node scripts/check-text.mjs"
+    "check:text": "node scripts/check-text.mjs",
+    "sync:lastmod": "node scripts/sync-lastmod.mjs",
+    "check:lastmod": "node scripts/check-lastmod.mjs"
   },
   "keywords": [],
   "author": "",
