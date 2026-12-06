@@ -56,6 +56,12 @@ function sourceFiles(pathname) {
       : [`src/pages/${p}.astro`, `src/pages/${p}/index.astro`];
   const m = p.match(/^([^/]+)\/(.+)$/);
   if (m) out.push(`src/content/${m[1]}/${m[2]}.md`);
+  // 목록 페이지(/faq/ · /columns/ · /treatments/)는 모음 안의 글이 바뀌어도
+  // 내용이 바뀝니다. 그 폴더의 글을 모두 소스로 봅니다
+  const dir = `src/content/${p}`;
+  if (p && !p.includes('/') && existsSync(dir)) {
+    for (const f of readdirSync(dir)) if (f.endsWith('.md')) out.push(`${dir}/${f}`);
+  }
   return out.filter(existsSync);
 }
 
