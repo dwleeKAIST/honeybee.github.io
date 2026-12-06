@@ -35,6 +35,14 @@ const clinicLd = {
     addressCountry: clinic.address.country,
   },
   medicalSpecialty: '한방의학 (Traditional Korean Medicine)',
+  logo: new URL('/images/logo-mark.png', Astro.site).href,
+  image: new URL('/images/og-image.jpg', Astro.site).href,
+  // 이 기관의 공식 채널. 검색엔진이 흩어진 정보를 한 곳으로 묶습니다
+  ...(clinic.sameAs?.length ? { sameAs: clinic.sameAs } : {}),
+  // ⚠ openingHours 에는 요일별 진료시간만 적습니다. 공휴일은 휴진하거나
+  //   단축진료라 날마다 달라, 고정 시간을 적으면 검색결과가 '공휴일
+  //   영업'이라고 단정해 버립니다. 닫은 날 찾아오시는 분이 생깁니다.
+  //   공휴일 안내는 본문(clinic.holidayNote)으로만 알립니다.
   ...(clinic.hours.length
     ? { openingHours: clinic.hours.flatMap((h) => h.schema) }
     : {}),

@@ -141,8 +141,9 @@ const desc = `화성시 동탄구 목동 시호한의원 오시는 길. 리더�
         </tbody>
       </table>
       <p class="lead">{clinic.closedDays}. {clinic.lastReception}</p>
+      <p>{clinic.holidayNote}</p>
       <p>
-        {clinic.nightNote} 공휴일 휴진과 임시 휴진 일정은{' '}
+        {clinic.nightNote} 공휴일 진료 여부와 임시 휴진 일정은{' '}
         <a href={clinic.links.naverBooking}>네이버 예약</a>에서 확인하실 수 있습니다.
       </p>
     </>

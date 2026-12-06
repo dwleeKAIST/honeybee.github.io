@@ -56,7 +56,23 @@ export const clinic = {
     kakaoChat: `${KAKAO_CHANNEL}/chat`,
     naverBooking: 'http://naver.me/GgBsC8Nk',
     blog: 'https://blog.naver.com/hani_mei',
+    /** 한의원 공식 블로그 (원장 확인, 2026-12) */
+    blogClinic: 'https://blog.naver.com/siho_dongtan',
   },
+  // 구조화 데이터(JSON-LD)의 sameAs — '이 기관의 공식 채널' 목록입니다.
+  // 검색엔진이 흩어진 정보를 한 곳으로 묶는 데 씁니다.
+  //
+  // 짧은 공유 주소(naver.me · kko.to) 대신 끝까지 따라간 표준 주소를
+  // 적습니다. 공유 주소는 추적 변수가 붙고 바뀔 수 있습니다.
+  // 원장님이 주신 주소와 기존 주소가 같은 곳인지 확인했습니다 —
+  // 네이버 플레이스 1083209527, 카카오 1899651443 로 둘 다 같습니다.
+  sameAs: [
+    'https://blog.naver.com/siho_dongtan',
+    'https://blog.naver.com/hani_mei',
+    'https://map.naver.com/p/entry/place/1083209527',
+    'https://place.map.kakao.com/1899651443',
+    'https://maps.app.goo.gl/2mGsRmV3uSjMZkdK9',
+  ],
   // 진료시간 — 출처: 네이버 플레이스(시호한의원) 등록 정보
   // schema는 schema.org openingHours 형식. 점심시간은 두 구간으로 분리해 표기합니다.
   // ⚠ src/content/faq/opening-hours.md 에 같은 시간이 글로 적혀 있습니다.
@@ -78,6 +94,7 @@ export const clinic = {
       schema: ['We 09:30-12:30', `We 14:00-${WED_CLOSE}`],
     },
     {
+      // 금요일만 점심이 20분 깁니다 (원장 확인, 2026-12). 오타가 아닙니다
       days: '금',
       open: '09:30',
       close: WEEKDAY_CLOSE,
@@ -100,7 +117,15 @@ export const clinic = {
     schema: string[];
   }[],
   // 휴진일 — 접수 마감은 진료 종료 30분 전입니다.
-  closedDays: '일요일 정기휴무 · 공휴일 휴진',
+  //
+  // 공휴일은 '휴진' 하나로 적혀 있었으나, 실제로는 휴진하거나 단축진료
+  // 합니다 (원장 확인, 2026-12). 날마다 달라 고정 시간표로 적을 수 없어
+  // closedDays 에는 '휴진하거나 단축진료' 까지만 적고, 시간과 '전화로
+  // 확인' 안내는 holidayNote 로 따로 둡니다.
+  closedDays: '일요일 정기휴무 · 공휴일은 휴진하거나 단축진료',
+  /** 공휴일 안내. 자리가 있는 페이지에서 closedDays 뒤에 덧붙여 씁니다 */
+  holidayNote:
+    '공휴일에는 휴진하거나 09:30~14:00으로 단축진료합니다. 방문 전 전화로 확인해 주세요.',
   lastReception: '접수 마감은 진료 종료 30분 전입니다.',
   // 각 페이지 '상담과 예약' 절의 초진 안내. 17곳에 같은 문장이 들어가
   // 있었고 실제로 한 번 표현이 갈렸습니다(홈은 '총 1시간 가량', 소아는
