@@ -117,6 +117,14 @@ const desc = `화성시 동탄구 목동 시호한의원 오시는 길. 리더�
     <a href={clinic.links.kakaoChannel}>카카오톡 문의 (플러스친구)</a><br />
     <a href={clinic.links.naverBooking}>네이버 예약</a>
   </p>
+  <p id="ai-phone">
+    <strong>{clinic.aiDeskName}</strong>{' '}
+    <a href={`tel:${clinic.phoneAi}`}>{clinic.phoneAi}</a>
+    {clinic.aiDeskStage && <span class="badge-stage">{clinic.aiDeskStage}</span>}
+    <br />
+    {clinic.aiPhoneNote}
+    {clinic.aiPhoneCaution && <> <small>{clinic.aiPhoneCaution}</small></>}
+  </p>
 
   {clinic.hours.length > 0 && (
     <>

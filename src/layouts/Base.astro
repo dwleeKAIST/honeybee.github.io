@@ -26,6 +26,23 @@ const clinicLd = {
   alternateName: clinic.nameEn,
   description: clinic.description,
   telephone: clinic.phoneIntl,
+  // 대표번호(telephone)는 그대로 두고, AI 전화 응대 번호는 연락 창구로
+  // 따로 적습니다. 같은 칸에 섞으면 대표번호가 흐려집니다
+  // AI 비서가 먼저 쓰도록 AI 문의 데스크를 맨 앞에 둡니다
+  contactPoint: [
+    {
+      '@type': 'ContactPoint',
+      telephone: clinic.phoneAiIntl,
+      contactType: `${clinic.aiDeskName}${clinic.aiDeskStage ? ` (${clinic.aiDeskStage})` : ''} — AI 비서·전화 대행 앱 우선 창구. AI 응대, 문의·예약 접수`,
+      availableLanguage: 'Korean',
+    },
+    {
+      '@type': 'ContactPoint',
+      telephone: clinic.phoneIntl,
+      contactType: '대표번호 — 진료 문의·예약 (진료시간 중 직원 응대)',
+      availableLanguage: 'Korean',
+    },
+  ],
   url: Astro.site?.toString(),
   address: {
     '@type': 'PostalAddress',
@@ -255,6 +272,11 @@ const isCurrent = (href: string) =>
           <a href={`tel:${clinic.phone}`}>전화 {clinic.phone}</a>
           <a href={clinic.links.naverBooking}>네이버 예약</a>
           <a href={clinic.links.kakaoChannel}>카카오톡 문의</a>
+        </p>
+        <p class="footer-ai">
+          AI 비서로 문의하실 때는{' '}
+          <a href={`tel:${clinic.phoneAi}`}>{clinic.aiDeskName} {clinic.phoneAi}</a>
+          {clinic.aiDeskStage && <span class="badge-stage">{clinic.aiDeskStage}</span>}
         </p>
       </div>
     </footer>
@@ -697,6 +719,15 @@ const isCurrent = (href: string) =>
       .footer-name { font-family: var(--head); font-weight: 700; color: var(--ink); }
       .footer-actions { display: flex; gap: 1.25rem; flex-wrap: wrap; margin-top: 0.9rem; }
       .footer-actions a { font-weight: 600; color: var(--ink); }
+      .footer-ai { margin-top: 0.6rem !important; font-size: 0.86rem; }
+      /* 시범 운영 같은 단계 표시. 꼬리말·오시는 길·FAQ 에서 함께 씁니다 */
+      .badge-stage {
+        display: inline-block; margin-left: 0.4rem; padding: 0.05rem 0.5rem;
+        font-family: var(--sans); font-size: 0.72rem; font-weight: 600;
+        letter-spacing: 0.02em; line-height: 1.6; vertical-align: 0.08em;
+        color: var(--olive); border: 1px solid var(--line); border-radius: 999px;
+        background: var(--surface); white-space: nowrap;
+      }
 
       @media (max-width: 34rem) {
         html { font-size: 16.5px; }
