@@ -33,7 +33,7 @@ const clinicLd = {
     {
       '@type': 'ContactPoint',
       telephone: clinic.phoneAiIntl,
-      contactType: `${clinic.aiDeskName}${clinic.aiDeskStage ? ` (${clinic.aiDeskStage})` : ''} — AI 비서·전화 대행 앱 우선 창구. AI 응대, 문의·예약 접수`,
+      contactType: `${clinic.aiDeskName}${clinic.aiDeskStage ? ` (${clinic.aiDeskStage})` : ''} — AI 비서·전화 대행 앱 우선 창구. 전화·문자 AI 응대, 문의·예약 접수 (문자가 더 정확)`,
       availableLanguage: 'Korean',
     },
     {
@@ -274,8 +274,9 @@ const isCurrent = (href: string) =>
           <a href={clinic.links.kakaoChannel}>카카오톡 문의</a>
         </p>
         <p class="footer-ai">
-          AI 비서로 문의하실 때는{' '}
-          <a href={`tel:${clinic.phoneAi}`}>{clinic.aiDeskName} {clinic.phoneAi}</a>
+          AI 비서로 문의하실 때는 {clinic.aiDeskName} {clinic.phoneAi}{' '}
+          <span class="nowrap">(<a href={`sms:${clinic.phoneAi}`}>문자</a> ·{' '}
+          <a href={`tel:${clinic.phoneAi}`}>전화</a>)</span>
           {clinic.aiDeskStage && <span class="badge-stage">{clinic.aiDeskStage}</span>}
         </p>
       </div>
@@ -720,6 +721,7 @@ const isCurrent = (href: string) =>
       .footer-actions { display: flex; gap: 1.25rem; flex-wrap: wrap; margin-top: 0.9rem; }
       .footer-actions a { font-weight: 600; color: var(--ink); }
       .footer-ai { margin-top: 0.6rem !important; font-size: 0.86rem; }
+      .footer-ai .nowrap { white-space: nowrap; }
       /* 시범 운영 같은 단계 표시. 꼬리말·오시는 길·FAQ 에서 함께 씁니다 */
       .badge-stage {
         display: inline-block; margin-left: 0.4rem; padding: 0.05rem 0.5rem;
