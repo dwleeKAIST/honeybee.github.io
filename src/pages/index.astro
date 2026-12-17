@@ -7,6 +7,7 @@
 //   - 「최근 7일」이라고 쓰지 않습니다. activeDays 는 달력 7일이 아니라
 //     조제가 있었던 날 7일입니다(원장 요청)
 import Base from '../layouts/Base.astro';
+import HolidayNotice from '../components/HolidayNotice.astro';
 import { clinic } from '../data/clinic';
 import { img, photos, imgSize } from '../lib/img';
 import { getCollection } from 'astro:content';
@@ -447,6 +448,7 @@ const spanText =
           ))}
           <li><span class="d">일요일</span><span class="t">휴진</span></li>
         </ul>
+        <HolidayNotice />
         <p class="fine">{clinic.closedDays}. {clinic.lastReception}</p>
       </div>
       <div>

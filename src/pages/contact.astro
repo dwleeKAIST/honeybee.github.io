@@ -1,5 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
+import HolidayNotice from '../components/HolidayNotice.astro';
 import { clinic } from '../data/clinic';
 import Photos from '../components/Photos.astro';
 import { photos } from '../lib/img';
@@ -150,6 +151,7 @@ const desc = `화성시 동탄구 목동 시호한의원 오시는 길. 리더�
           </tr>
         </tbody>
       </table>
+      <HolidayNotice />
       <p class="lead">{clinic.closedDays}. {clinic.lastReception}</p>
       <p>{clinic.holidayNote}</p>
       <p>
