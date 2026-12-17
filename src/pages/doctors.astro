@@ -7,12 +7,16 @@ const photoTogether = img(photos.together);
 const photoSchedule = img(photos.schedule);
 const photoConsult = img(photos.consult);
 
-// 원장별 진료 요일 — 원장 확인 완료
+// 원장별 진료 요일 — 원장 제공 진료시간표(2026-12-17)
+// 금요일과 토요일 오전에는 두 원장이 함께 진료합니다.
+// 토요일은 09:30~14:00 점심시간 없이 진료해 '오전' 한 칸입니다.
+// ⚠ 바뀌면 아래 안내문(note)과 public/llms.txt '의료진' 줄도 함께 고치세요.
+//    시간표 이미지(public/images/schedule.webp)도 새 것으로 바꿔야 합니다.
 const days = ['월', '화', '수', '목', '금', '토'];
 const shifts = [
-  { label: '오전', kim: ['화', '수', '금', '토'], park: ['월', '목', '금', '토'] },
-  { label: '오후', kim: ['월', '화', '수', '금', '토'], park: ['월', '수', '목', '금', '토'] },
-  { label: '야간', kim: ['월', '화', '수', '금'], park: ['월', '수', '목', '금'] },
+  { label: '오전', kim: ['월', '화', '수', '금', '토'], park: ['목', '금', '토'] },
+  { label: '오후', kim: ['월', '화', '수', '금'], park: ['목', '금'] },
+  { label: '야간', kim: ['월', '화', '수', '금'], park: ['목', '금'] },
 ];
 
 const desc =
@@ -195,15 +199,17 @@ const jsonLd = [
       </table>
     </div>
     <p class="note">
-      김은미 대표원장은 목요일, 박종규 진료원장은 화요일에 진료하지 않습니다.
-      토요일은 야간진료가 없습니다. 진료시간과 점심시간은{' '}
+      김은미 대표원장은 월·화·수·금요일과 토요일 오전에, 박종규 진료원장은
+      목·금요일과 토요일 오전에 진료합니다. 금요일과 토요일 오전에는 두 원장이
+      함께 진료합니다. 토요일은 점심시간 없이 14시까지 진료합니다. 진료시간과
+      점심시간은{' '}
       <a href="/contact/">오시는 길 · 예약</a>에 정리해 두었습니다.
     </p>
     {photoSchedule && (
       <img
         class="schedule-img"
         src={photoSchedule}
-        alt="시호한의원 진료시간표 — 평일 09:30~20:00, 수요일 09:30~21:00, 토요일 09:30~14:00, 점심시간 12:30~14:00"
+        alt="시호한의원 진료시간표. 김은미 원장은 월·화·수·금요일과 토요일 오전, 박종규 원장은 목·금요일과 토요일 오전에 진료합니다. 월·화·목·금 09:30~20:00, 수요일 09:30~21:00, 토요일 09:30~14:00(점심시간 없음)"
         width={imgSize(photoSchedule)?.width}
         height={imgSize(photoSchedule)?.height}
         loading="lazy"
