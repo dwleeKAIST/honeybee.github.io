@@ -204,8 +204,8 @@ related:
 ## 원내탕전을 고집하는 이유
 
 <figure class="col-photo">
-  <img src="/images/col-tang-window.webp" alt="조제탕전실 창 앞에 놓인 한약 포장 상자" width="1600" height="1200" loading="lazy" decoding="async">
-  <figcaption>조제탕전실 창 앞 — 창 너머가 탕전실입니다</figcaption>
+  <img src="/images/col-tang-window.webp" alt="복도 쪽 창문을 안에서 바라본 조제탕전실" width="1600" height="1200" loading="lazy" decoding="async">
+  <figcaption>조제탕전실의 모습 — 탕전실 앞에는 복도에서 안이 들여다보이도록 창문이 나있습니다.</figcaption>
 </figure>
 
 한의원을 운영하다 보면 효율을 고민해야 하는 순간들이 참 많습니다.
