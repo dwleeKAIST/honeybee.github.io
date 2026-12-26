@@ -96,6 +96,61 @@ const jsonLd = [
       margin: 0 0.4rem;
       color: var(--line);
     }
+    /* 본문 사진. 마크다운 안의 <figure class="col-photo"> 에만 씁니다.
+       width/height 는 마크다운에 실제 크기로 적어 두어야 글이 밀리지
+       않습니다(CLS). 사진은 원내에서 직접 찍은 것만 씁니다. */
+    article.prose :global(.col-photo) {
+      margin: 1.75rem 0;
+      max-width: 34rem;
+    }
+    article.prose :global(.col-photo img) {
+      display: block;
+      width: 100%;
+      height: auto;
+      border: 1px solid var(--line-soft);
+      border-radius: 8px;
+      background: var(--sunk);
+    }
+    article.prose :global(.col-photo figcaption) {
+      margin-top: 0.5rem;
+      font-size: 0.86rem;
+      color: var(--ink-soft);
+    }
+    /* 화면 캡처처럼 글자가 있는 넓은 사진은 본문 폭을 다 씁니다 */
+    article.prose :global(.col-photo.wide-shot) {
+      max-width: none;
+    }
+    /* 세로 사진은 폭을 줄여 화면을 다 차지하지 않게 */
+    article.prose :global(.col-photo.tall) {
+      max-width: 24rem;
+    }
+    /* 사진 여러 장 — 6칸 격자. 가로 사진(wide)은 3칸, 세로 사진(tall)은
+       2칸을 차지해 잘리지 않고 한 줄에 2장 / 3장씩 놓입니다. */
+    article.prose :global(.col-gallery) {
+      margin: 1.75rem 0;
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 0.4rem;
+    }
+    article.prose :global(.col-gallery img) {
+      display: block;
+      width: 100%;
+      height: auto;
+      border-radius: 6px;
+      background: var(--sunk);
+    }
+    article.prose :global(.col-gallery .wide) {
+      grid-column: span 3;
+    }
+    article.prose :global(.col-gallery .tall) {
+      grid-column: span 2;
+    }
+    article.prose :global(.col-gallery figcaption) {
+      grid-column: 1 / -1;
+      margin-top: 0.15rem;
+      font-size: 0.86rem;
+      color: var(--ink-soft);
+    }
     /* 마크다운으로 쓴 번호 목록 — 진료 과정 순서 */
     article.prose ol {
       padding-left: 1.3rem;
