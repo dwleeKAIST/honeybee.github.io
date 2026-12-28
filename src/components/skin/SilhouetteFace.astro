@@ -1,0 +1,123 @@
+---
+// 시호 실루엣 — 상담에서 함께 살펴보는 세 부위를 표시한 얼굴 그림.
+// 한 줄로 이어 그린 라인 드로잉 + 단색 색면. 시호한의원에서 새로 그린 그림입니다.
+//
+// ⚠ 실의 개수·방향·삽입 위치를 나타낸 그림이 아닙니다. 상담하는 부위만
+//   표시합니다. 시술 결과나 전후 모습처럼 보이는 그림으로 바꾸지 마세요
+//   (의료법 제56조 제2항).
+// 번호는 페이지의 부위 설명(01 팔자주름 · 02 옆광대·옆볼 · 03 마리오네트)과
+// 같은 순서입니다. 지시선이 서로 겹치지 않도록 01 은 사선으로 둡니다.
+---
+
+<figure class="sil-face">
+  <svg viewBox="0 36 320 308" role="img" aria-labelledby="sil-face-t">
+    <title id="sil-face-t">
+      한 줄로 그린 여성 얼굴 그림. 01 팔자주름, 02 옆광대·옆볼, 03 마리오네트 주름 부위를 표시했습니다.
+    </title>
+
+    {/* 색면 */}
+    <path class="tone-bg" d="M214 84 C258 70 292 104 290 152 C288 196 302 234 282 268 C262 300 220 296 206 264 C194 236 208 206 204 168 C200 128 184 94 214 84 Z" />
+    <path class="tone-cheek" d="M156 190 C167 186 176 197 175 212 C174 228 165 236 157 232 C149 228 147 215 148 204 C149 197 151 192 156 190 Z" />
+    <path class="tone-lip" d="M190 231 C198 226 214 226 221 231 C216 242 196 243 190 231 Z" transform="translate(2.5 1.5)" />
+
+    {/* 01 팔자 · 03 마리오네트 */}
+    <path class="zone" d="M188 210 C182 216 180 224 183 233" />
+    <path class="zone" d="M183 238 C179 247 179 255 181 263" stroke-dasharray="3 3.2" />
+
+    {/* 라인 */}
+    <g class="ln">
+      <path d="M150 118 C140 150 140 172 146 196 C152 222 170 254 202 272 C214 270 226 262 236 250" />
+      <path d="M158 96 C172 60 214 44 248 62 C282 80 290 128 284 170 C278 214 298 246 292 292 C289 314 294 330 296 344" />
+      <path class="fine" d="M234 70 C262 98 272 142 268 190 C265 226 278 258 274 300" />
+      <path d="M236 250 C250 226 258 186 256 150 C254 118 244 92 226 78" />
+      <path d="M176 262 C178 292 175 320 170 344" />
+      <path d="M236 250 C236 286 241 318 248 344" />
+      <path d="M160 136 C172 128 186 128 196 134" />
+      <path d="M216 134 C228 128 240 129 250 134" />
+      <path d="M162 160 Q176 167 190 160" />
+      <path d="M220 160 Q234 167 248 160" />
+      <path class="fine" d="M168 164 L167 169 M176 165.5 L176 171 M184 164 L186 169 M226 164 L225 169 M234 165.5 L234 171 M242 164 L244 169" />
+      <path d="M199 138 C203 162 210 184 212 198 C213 206 204 208 199 203 M192 202 C189 206 193 210 198 207" />
+      <path d="M187 230 C194 225 200 224 205 227 C210 224 216 225 223 230" />
+      <path class="fine" d="M187 230 C198 233 212 233 223 230" />
+      <path d="M190 231 C198 242 212 242 220 231" />
+    </g>
+
+    {/* 부위 이름 */}
+    <g class="tag">
+      <text class="no" x="8" y="118">01</text>
+      <text class="lb" x="8" y="134">팔자주름</text>
+      <path class="lead" d="M70 129 L186 213" />
+      <circle cx="186" cy="213" r="1.9" />
+
+      <text class="no" x="8" y="198">02</text>
+      <text class="lb" x="8" y="214">옆광대·옆볼</text>
+      <path class="lead" d="M84 209 H159" />
+      <circle cx="159" cy="209" r="1.9" />
+
+      <text class="no" x="8" y="246">03</text>
+      <text class="lb" x="8" y="262">마리오네트</text>
+      <path class="lead" d="M84 257 H180" />
+      <circle cx="180" cy="257" r="1.9" />
+    </g>
+  </svg>
+  <figcaption>상담에서 함께 살펴보는 부위를 표시한 그림입니다. 실의 개수나 방향을 나타낸 것이 아닙니다.</figcaption>
+</figure>
+
+<style>
+  .sil-face {
+    margin: 0;
+  }
+  .sil-face svg {
+    display: block;
+    width: 100%;
+    max-width: 23rem;
+    height: auto;
+    margin: 0 auto;
+  }
+  .ln {
+    fill: none;
+    stroke: #2f2b27;
+    stroke-width: 1.25;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .ln .fine,
+  .ln.fine { stroke-width: 0.9; }
+  .fine { stroke-width: 0.9; }
+  .tone-bg { fill: #f1e6d7; }
+  .tone-cheek { fill: #ecc8ba; }
+  .tone-lip { fill: #e3b8ac; }
+  .zone {
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 1.7;
+    stroke-linecap: round;
+  }
+  .lead {
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 0.6;
+  }
+  .tag circle { fill: var(--accent); }
+  .no {
+    font-family: var(--head);
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    fill: var(--accent);
+  }
+  .lb {
+    font-family: var(--sans);
+    font-size: 12.5px;
+    font-weight: 500;
+    fill: var(--ink);
+  }
+  .sil-face figcaption {
+    margin-top: 0.6rem;
+    font-size: 0.84rem;
+    line-height: 1.6;
+    color: var(--ink-soft);
+    text-align: center;
+  }
+</style>

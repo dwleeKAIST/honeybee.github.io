@@ -1,0 +1,77 @@
+---
+// 피부미용 페이지의 시술 카드 한 장. 모식도 규칙은 예전과 같습니다:
+// 피부 단면 모식도(hifu·onda·coil)는 카드 폭을 채우고, 작은 아이콘과
+// 얼굴 그림은 카드 오른쪽 위에 둡니다.
+import SkinDiagram from '../SkinDiagram.astro';
+
+export interface Proc {
+  t: string;
+  sub?: string | null;
+  d: string;
+  who?: string[] | null;
+  dia?: { name: any; caption?: string; alt: string } | null;
+  href?: string | null;
+  more?: string;
+}
+interface Props {
+  it: Proc;
+}
+const { it } = Astro.props;
+const WIDE_DIA = ['hifu', 'onda', 'coil'];
+const wide = it.dia && WIDE_DIA.includes(it.dia.name);
+const ico = it.dia && !wide;
+---
+
+<div class:list={['card', ico && 'has-ico']}>
+  {ico && (
+    <div class="card-ico">
+      <SkinDiagram name={it.dia!.name} alt={it.dia!.alt} />
+    </div>
+  )}
+  <strong>{it.t}</strong>
+  {it.sub && <em>{it.sub}</em>}
+  <span>{it.d}</span>
+  {wide && <SkinDiagram name={it.dia!.name} caption={it.dia!.caption} alt={it.dia!.alt} />}
+  {it.who && (
+    <>
+      <b class="who-h">이런 분께</b>
+      <ul class="who">{it.who.map((w) => <li>{w}</li>)}</ul>
+    </>
+  )}
+  {it.href && <a href={it.href}>{it.more ?? '자세히 보기'}</a>}
+</div>
+
+<style>
+  .card.has-ico {
+    position: relative;
+    padding-right: 5.4rem;
+  }
+  .card-ico {
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+    line-height: 0;
+  }
+  .card :global(.dia) {
+    margin-top: 0.85rem;
+  }
+  .who-h {
+    display: block;
+    margin: 0.7rem 0 0.3rem;
+    font-family: var(--sans);
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    color: var(--accent);
+  }
+  .who {
+    margin: 0;
+    padding: 0 0 0 0.9rem;
+  }
+  .who li {
+    font-size: 0.92rem;
+    line-height: 1.7;
+    color: var(--ink-soft);
+    margin-bottom: 0.15rem;
+  }
+</style>
