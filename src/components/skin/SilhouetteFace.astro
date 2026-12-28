@@ -1,0 +1,80 @@
+---
+// 시호 실루엣 — 상담에서 함께 살펴보는 세 부위를 표시한 얼굴 선 그림.
+//
+// ⚠ 실의 개수·방향·삽입 위치를 나타낸 그림이 아닙니다. 상담하는 부위만
+//   표시합니다. 시술 결과나 전후 모습처럼 보이는 그림으로 바꾸지 마세요
+//   (의료법 제56조 제2항).
+const ACC = '#8a6018';
+const INK = '#9a8f7c';
+---
+
+<figure class="sil-face">
+  <svg viewBox="0 0 240 300" role="img" aria-labelledby="sil-face-t">
+    <title id="sil-face-t">
+      얼굴 선 그림. 1 팔자주름, 2 옆광대·옆볼, 3 마리오네트 주름 부위를 표시했습니다.
+    </title>
+    <g fill="none" stroke={INK} stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M120 22 C76 22 50 58 50 112 C50 150 56 182 70 212 C84 242 102 262 120 266 C138 262 156 242 170 212 C184 182 190 150 190 112 C190 58 164 22 120 22 Z" />
+      <path d="M50 114 C41 112 38 132 44 144 C46 150 50 152 53 151" />
+      <path d="M190 114 C199 112 202 132 196 144 C194 150 190 152 187 151" />
+      <path d="M90 254 C91 270 91 284 89 298" />
+      <path d="M150 254 C149 270 149 284 151 298" />
+      <path d="M74 110 Q90 101 106 108" />
+      <path d="M134 108 Q150 101 166 110" />
+      <path d="M80 128 Q92 121 104 128 Q92 133 80 128 Z" />
+      <path d="M136 128 Q148 121 160 128 Q148 133 136 128 Z" />
+      <path d="M114 132 C113 150 109 164 106 173" />
+      <path d="M105 176 Q112 182 120 182 Q128 182 135 176" />
+      <path d="M101 205 Q120 199 139 205" />
+      <path d="M101 205 Q120 215 139 205" />
+    </g>
+
+    {/* 머리 — 이마를 드러낸 단정한 머리선 */}
+    <path
+      d="M45 146 C38 74 72 12 120 12 C168 12 202 74 195 146 C190 108 176 76 152 60 C138 70 112 70 94 56 C70 70 52 104 45 146 Z"
+      fill="#efe7da" stroke={INK} stroke-width="1.3" stroke-linejoin="round"
+    />
+
+    {/* 2 옆광대 · 옆볼 */}
+    <g fill={ACC} fill-opacity="0.08" stroke={ACC} stroke-width="1.1" stroke-dasharray="3 3">
+      <ellipse cx="70" cy="166" rx="11" ry="22" transform="rotate(-8 70 166)" />
+      <ellipse cx="170" cy="166" rx="11" ry="22" transform="rotate(8 170 166)" />
+    </g>
+    {/* 1 팔자주름 · 3 마리오네트 주름 */}
+    <g fill="none" stroke={ACC} stroke-width="1.8" stroke-linecap="round">
+      <path d="M103 172 C96 184 93 196 95 209" />
+      <path d="M137 172 C144 184 147 196 145 209" />
+      <path d="M99 213 C97 222 96 231 97 240" stroke-dasharray="4 3" />
+      <path d="M141 213 C143 222 144 231 143 240" stroke-dasharray="4 3" />
+    </g>
+    <g font-family="var(--sans)" font-size="9" font-weight="700" text-anchor="middle">
+      <circle cx="157" cy="190" r="7" fill="#fff" stroke={ACC} stroke-width="1" />
+      <text x="157" y="193" fill={ACC}>1</text>
+      <circle cx="70" cy="166" r="7" fill="#fff" stroke={ACC} stroke-width="1" />
+      <text x="70" y="169" fill={ACC}>2</text>
+      <circle cx="156" cy="232" r="7" fill="#fff" stroke={ACC} stroke-width="1" />
+      <text x="156" y="235" fill={ACC}>3</text>
+    </g>
+  </svg>
+  <figcaption>상담에서 함께 살펴보는 부위를 표시한 그림입니다. 실의 개수나 방향을 나타낸 것이 아닙니다.</figcaption>
+</figure>
+
+<style>
+  .sil-face {
+    margin: 0;
+  }
+  .sil-face svg {
+    display: block;
+    width: 100%;
+    max-width: 17rem;
+    height: auto;
+    margin: 0 auto;
+  }
+  .sil-face figcaption {
+    margin-top: 0.6rem;
+    font-size: 0.84rem;
+    line-height: 1.6;
+    color: var(--ink-soft);
+    text-align: center;
+  }
+</style>

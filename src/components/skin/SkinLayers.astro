@@ -1,0 +1,281 @@
+---
+// 피부 층별 구조 모식도 (/skin-care/ 「피부의 층별 구조」).
+//
+// ⚠ 이해를 돕기 위해 단순화한 그림입니다. 층의 두께 비율은 실제와 다르고
+//   부위·나이에 따라서도 달라집니다. 시술이 특정 층에만 작용한다는 뜻으로
+//   읽히지 않도록, 「관련 진료」는 그 층의 고민과 함께 상담하는 진료라는
+//   뜻으로만 적습니다. 그림 아래 안내 문구를 지우지 마세요.
+//
+// 글자는 그림에 넣지 않고 오른쪽(모바일은 아래) 목록에 HTML 로 둡니다.
+// 그림 속 숫자 01~04 가 목록 번호와 짝입니다. 목록의 층 이름을 누르면 그
+// 층이 강조되고, 스크립트가 없어도 내용은 모두 그대로 읽힙니다.
+interface Layer {
+  id: string;
+  ko: string;
+  en: string;
+  d: string;
+  concerns: string;
+  care: { t: string; href?: string }[];
+}
+interface Props {
+  layers: Layer[];
+}
+const { layers } = Astro.props;
+
+const EPI = '#e3a295';
+const EPI_TOP = '#d58c7e';
+const DER = '#f2cac1';
+const FAT = '#efe3b9';
+const FAT_LINE = '#d9c98f';
+const SMAS = '#d9958a';
+const FIBER = '#e2aaa0';
+const LINE = '#8c7f6a';
+---
+
+<div class="layers" data-layers>
+  <figure class="layers-fig">
+    <svg viewBox="0 0 360 250" role="img" aria-labelledby="layers-title">
+      <title id="layers-title">
+        피부 단면 모식도. 위에서부터 표피, 진피, 피하지방층, 근막과 지지조직이
+        차례로 놓여 있습니다.
+      </title>
+
+      {/* 01 표피 — 얇은 바깥층과 각질층 선 */}
+      <g class="ly" data-ly="epidermis">
+        <path d="M0 24 Q45 19 90 24 T180 24 T270 24 T360 24 V46 H0 Z" fill={EPI} />
+        <path d="M0 24 Q45 19 90 24 T180 24 T270 24 T360 24" fill="none" stroke={EPI_TOP} stroke-width="2.4" />
+      </g>
+
+      {/* 02 진피 — 물결 모양의 섬유(콜라겐·엘라스틴)와 모세혈관 고리 */}
+      <g class="ly" data-ly="dermis">
+        <path d="M0 46 H360 V112 H0 Z" fill={DER} />
+        <path d="M0 46 Q30 52 60 46 T120 46 T180 46 T240 46 T300 46 T360 46" fill="none" stroke={EPI} stroke-width="1.2" />
+        <g fill="none" stroke={FIBER} stroke-width="1.3" stroke-linecap="round">
+          <path d="M14 66 q14 -7 28 0 t28 0 t28 0" />
+          <path d="M122 62 q14 -7 28 0 t28 0 t28 0" />
+          <path d="M236 68 q14 -7 28 0 t28 0 t28 0" />
+          <path d="M40 90 q14 -7 28 0 t28 0 t28 0" />
+          <path d="M170 94 q14 -7 28 0 t28 0 t28 0" />
+          <path d="M282 92 q12 -6 24 0 t24 0" />
+        </g>
+        <g fill="none" stroke="#cf8f86" stroke-width="1">
+          <path d="M96 60 v-8 q0 -4 4 -4 q4 0 4 4 v8" />
+          <path d="M226 60 v-8 q0 -4 4 -4 q4 0 4 4 v8" />
+        </g>
+      </g>
+
+      {/* 03 피하지방층 — 지방 소엽 */}
+      <g class="ly" data-ly="fat">
+        <path d="M0 112 H360 V192 H0 Z" fill={FAT} />
+        <g fill="#f6eccb" stroke={FAT_LINE} stroke-width="1">
+          <ellipse cx="22" cy="132" rx="18" ry="14" /><ellipse cx="58" cy="128" rx="17" ry="12" />
+          <ellipse cx="36" cy="164" rx="20" ry="15" /><ellipse cx="72" cy="158" rx="15" ry="13" />
+          <ellipse cx="18" cy="182" rx="14" ry="8" />
+          <ellipse cx="146" cy="130" rx="19" ry="13" /><ellipse cx="182" cy="134" rx="16" ry="13" />
+          <ellipse cx="158" cy="164" rx="21" ry="15" /><ellipse cx="198" cy="166" rx="15" ry="14" />
+          <ellipse cx="216" cy="132" rx="15" ry="12" />
+          <ellipse cx="274" cy="130" rx="18" ry="13" /><ellipse cx="310" cy="134" rx="18" ry="14" />
+          <ellipse cx="344" cy="128" rx="14" ry="12" /><ellipse cx="286" cy="164" rx="19" ry="15" />
+          <ellipse cx="326" cy="166" rx="17" ry="14" />
+          <ellipse cx="100" cy="182" rx="14" ry="8" /><ellipse cx="250" cy="182" rx="15" ry="8" />
+        </g>
+      </g>
+
+      {/* 04 근막(SMAS)과 지지조직 — 근막 띠와 피부 쪽으로 이어지는 섬유 */}
+      <g class="ly" data-ly="smas">
+        <path d="M0 192 H360 V212 H0 Z" fill={SMAS} />
+        <g fill="none" stroke="#c98277" stroke-width="1" opacity="0.8">
+          <path d="M0 198 H360" /><path d="M0 205 H360" />
+        </g>
+        <g fill="none" stroke="#c98277" stroke-width="1.6" stroke-linecap="round" opacity="0.75">
+          <path d="M112 192 C110 170 116 140 112 112" />
+          <path d="M236 192 C240 168 232 140 238 112" />
+        </g>
+      </g>
+
+      {/* 아래쪽은 흐리게 끝냅니다 (근육층은 그리지 않음) */}
+      <path d="M0 212 H360 V238 H0 Z" fill="#eadbd2" opacity="0.55" />
+
+      {/* 번호 표시 */}
+      <g class="nums" font-family="var(--sans)" font-size="10" font-weight="700" fill={LINE}>
+        <g data-num="epidermis"><circle cx="346" cy="35" r="9" fill="#fff" stroke={LINE} stroke-width="0.8" /><text x="346" y="38.5" text-anchor="middle">01</text></g>
+        <g data-num="dermis"><circle cx="346" cy="79" r="9" fill="#fff" stroke={LINE} stroke-width="0.8" /><text x="346" y="82.5" text-anchor="middle">02</text></g>
+        <g data-num="fat"><circle cx="346" cy="150" r="9" fill="#fff" stroke={LINE} stroke-width="0.8" /><text x="346" y="153.5" text-anchor="middle">03</text></g>
+        <g data-num="smas"><circle cx="346" cy="202" r="9" fill="#fff" stroke={LINE} stroke-width="0.8" /><text x="346" y="205.5" text-anchor="middle">04</text></g>
+      </g>
+    </svg>
+    <figcaption>
+      위 그림은 이해를 돕기 위해 단순화한 모식도입니다. 실제 피부의 구조와 시술의
+      적용 범위는 개인의 피부 상태에 따라 달라질 수 있습니다.
+    </figcaption>
+  </figure>
+
+  <ol class="layers-list">
+    {layers.map((l, i) => (
+      <li data-ly={l.id}>
+        <button type="button" class="ly-btn" aria-pressed="false" data-ly={l.id}>
+          <span class="ly-no">{String(i + 1).padStart(2, '0')}</span>
+          <span class="ly-ko">{l.ko}</span>
+          <span class="ly-en">{l.en}</span>
+        </button>
+        <p class="ly-d">{l.d}</p>
+        <dl class="ly-meta">
+          <div><dt>주요 고민</dt><dd>{l.concerns}</dd></div>
+          <div>
+            <dt>관련 진료</dt>
+            <dd>
+              {l.care.map((c, j) => (
+                <>
+                  {c.href ? <a href={c.href}>{c.t}</a> : c.t}
+                  {j < l.care.length - 1 && ', '}
+                </>
+              ))}
+            </dd>
+          </div>
+        </dl>
+      </li>
+    ))}
+  </ol>
+</div>
+
+<script>
+  // 층 이름을 누르면 그 층만 진하게, 나머지는 흐리게. 다시 누르면 해제.
+  for (const box of document.querySelectorAll<HTMLElement>('[data-layers]')) {
+    const btns = box.querySelectorAll<HTMLButtonElement>('.ly-btn');
+    const set = (id: string | null) => {
+      if (id) box.dataset.active = id;
+      else delete box.dataset.active;
+      btns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.ly === id)));
+      box.querySelectorAll<SVGGElement>('.ly, [data-num]').forEach((g) => {
+        const own = g.dataset.ly ?? g.dataset.num;
+        g.classList.toggle('on', own === id);
+      });
+      box.querySelectorAll<HTMLElement>('.layers-list > li').forEach((li) => {
+        li.classList.toggle('on', li.dataset.ly === id);
+      });
+    };
+    btns.forEach((b) =>
+      b.addEventListener('click', () => set(box.dataset.active === b.dataset.ly ? null : b.dataset.ly!)),
+    );
+    box.querySelectorAll<SVGGElement>('.ly').forEach((g) =>
+      g.addEventListener('click', () => set(box.dataset.active === g.dataset.ly ? null : g.dataset.ly!)),
+    );
+  }
+</script>
+
+<style>
+  .layers {
+    display: grid;
+    gap: 1.5rem;
+    margin-top: 1.75rem;
+  }
+  .layers-fig {
+    margin: 0;
+  }
+  .layers-fig svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 4px;
+  }
+  .layers-fig figcaption {
+    margin-top: 0.7rem;
+    font-size: 0.86rem;
+    line-height: 1.65;
+    color: var(--ink-soft);
+  }
+  .ly {
+    cursor: pointer;
+    transition: opacity 0.2s ease;
+  }
+  [data-active] .ly:not(.on) {
+    opacity: 0.32;
+  }
+  [data-active] [data-num]:not(.on) {
+    opacity: 0.35;
+  }
+
+  .layers-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid var(--line);
+  }
+  .layers-list > li {
+    padding: 1rem 0 1.1rem;
+    border-bottom: 1px solid var(--line);
+    transition: opacity 0.2s ease;
+  }
+  [data-active] .layers-list > li:not(.on) {
+    opacity: 0.55;
+  }
+  .ly-btn {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.2rem 0.55rem;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    color: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+  .ly-no {
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--accent);
+    letter-spacing: 0.04em;
+  }
+  .ly-ko {
+    font-family: var(--head);
+    font-size: 1.1rem;
+    font-weight: 700;
+  }
+  .ly-en {
+    font-size: 0.74rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    color: var(--olive);
+  }
+  .ly-btn:hover .ly-ko,
+  .ly-btn[aria-pressed='true'] .ly-ko {
+    color: var(--accent);
+  }
+  .ly-d {
+    margin: 0.45rem 0 0.6rem;
+    font-size: 0.97rem;
+  }
+  .ly-meta {
+    margin: 0;
+    display: grid;
+    gap: 0.25rem;
+    font-size: 0.92rem;
+  }
+  .ly-meta div {
+    display: grid;
+    grid-template-columns: 4.6rem 1fr;
+    gap: 0.5rem;
+  }
+  .ly-meta dt {
+    font-weight: 700;
+    color: var(--ink-soft);
+  }
+  .ly-meta dd {
+    margin: 0;
+    color: var(--ink-soft);
+  }
+  @media (min-width: 46rem) {
+    .layers {
+      grid-template-columns: 1fr 1fr;
+      gap: 2.5rem;
+      align-items: start;
+    }
+    .layers-fig {
+      position: sticky;
+      top: calc(var(--header-h) + 1.25rem);
+    }
+  }
+</style>
