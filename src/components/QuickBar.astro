@@ -1,0 +1,179 @@
+---
+// 예약 · 문의 바로가기. 모든 페이지에 Base.astro 가 넣습니다.
+//
+//  - 넓은 화면(62rem 이상): 오른쪽 가운데에 세로로 뜨는 동그란 버튼
+//    (네이버 예약 · 카카오톡 · 전화 · 맨 위로)
+//  - 좁은 화면: 화면 아래에 붙는 세 칸 띠 (전화 · 카카오톡 · 진료 예약)
+//
+// 모바일 띠가 꼬리말을 가리지 않도록 body 아래에 띠 높이만큼 여백을 둡니다.
+// 자기 띠가 따로 있는 페이지(공진단 — 비대면 진료 문의)는 Base 에
+// mobileBar={false} 를 넘겨 모바일 띠만 끕니다.
+import { clinic } from '../data/clinic';
+
+interface Props {
+  mobileBar?: boolean;
+}
+const { mobileBar = true } = Astro.props;
+
+const icon = {
+  calendar:
+    '<path d="M5 7.5h14v11.5H5z"/><path d="M5 11h14M9 5v4M15 5v4"/>',
+  chat:
+    '<path d="M12 5.5c4.4 0 7.5 2.7 7.5 6s-3.1 6-7.5 6c-.9 0-1.7-.1-2.5-.3L6 18.8l.9-3.1C5.4 14.6 4.5 13.1 4.5 11.5c0-3.3 3.1-6 7.5-6z"/>',
+  phone:
+    '<path d="M8.6 4.8 6.4 5.6c-1 .4-1.5 1.5-1.2 2.5 1.7 5.3 5.5 9.1 10.7 10.7 1 .3 2.1-.2 2.5-1.2l.8-2.2-3.6-1.9-1.6 1.6c-2.1-1-3.8-2.7-4.8-4.8l1.6-1.6z"/>',
+  up: '<path d="M12 18.5v-12M6.5 12 12 6.5l5.5 5.5"/>',
+};
+const Svg = (d: string) =>
+  `<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+---
+
+<nav class="qb" aria-label="예약 · 문의 바로가기">
+  <a class="qb-btn qb-main" href={clinic.links.naverBooking}>
+    <Fragment set:html={Svg(icon.calendar)} />
+    <span>네이버 <br />예약</span>
+  </a>
+  <a class="qb-btn" href={clinic.links.kakaoChannel}>
+    <Fragment set:html={Svg(icon.chat)} />
+    <span>카카오톡</span>
+  </a>
+  <a class="qb-btn qb-tel" href={`tel:${clinic.phone}`}>
+    <Fragment set:html={Svg(icon.phone)} />
+    <span>전화</span>
+    <em class="qb-tip">{clinic.phone}</em>
+  </a>
+  <a class="qb-btn qb-up" href="#top" aria-label="맨 위로">
+    <Fragment set:html={Svg(icon.up)} />
+  </a>
+</nav>
+
+{mobileBar && (
+  <nav class="qb-m" aria-label="예약 · 문의">
+    <a href={`tel:${clinic.phone}`}>
+      <Fragment set:html={Svg(icon.phone)} />
+      <span>전화</span>
+    </a>
+    <a href={clinic.links.kakaoChannel}>
+      <Fragment set:html={Svg(icon.chat)} />
+      <span>카카오톡</span>
+    </a>
+    <a class="qb-m-main" href={clinic.links.naverBooking}>
+      <Fragment set:html={Svg(icon.calendar)} />
+      <span>진료 예약</span>
+    </a>
+  </nav>
+)}
+
+<style>
+  /* ── 넓은 화면: 오른쪽 세로 버튼 ─────────────────────── */
+  .qb { display: none; }
+  @media (min-width: 62rem) {
+    .qb {
+      position: fixed;
+      z-index: 60;
+      right: 1.1rem;
+      top: 50%;
+      transform: translateY(-50%);
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+    }
+  }
+  .qb-btn {
+    position: relative;
+    width: 4.1rem;
+    height: 4.1rem;
+    border-radius: 50%;
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    gap: 0.2rem;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    box-shadow: 0 3px 12px rgb(41 43 40 / 0.07);
+    color: var(--ink);
+    text-decoration: none;
+    font-family: var(--sans);
+    font-size: 0.66rem;
+    font-weight: 600;
+    line-height: 1.2;
+    text-align: center;
+    letter-spacing: -0.02em;
+    transition: border-color 0.15s ease, color 0.15s ease;
+  }
+  .qb-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .qb-main {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+  .qb-main:hover { background: var(--accent-ink); color: #fff; }
+  .qb-up {
+    width: 3.1rem;
+    height: 3.1rem;
+    margin: 0.2rem auto 0;
+    box-shadow: none;
+    color: var(--ink-soft);
+  }
+  /* 전화 — PC 에서는 눌러도 걸리지 않으므로 번호를 옆에 보여 줍니다 */
+  .qb-tip {
+    position: absolute;
+    right: calc(100% + 0.55rem);
+    top: 50%;
+    transform: translateY(-50%);
+    padding: 0.45rem 0.75rem;
+    background: var(--ink);
+    color: #fff;
+    border-radius: 4px;
+    font-style: normal;
+    font-size: 0.86rem;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.15s ease;
+  }
+  .qb-tel:hover .qb-tip,
+  .qb-tel:focus-visible .qb-tip { opacity: 1; }
+
+  /* ── 좁은 화면: 아래 세 칸 띠 ────────────────────────── */
+  .qb-m { display: none; }
+  @media (max-width: 61.99rem) {
+    .qb-m {
+      position: fixed;
+      z-index: 60;
+      inset: auto 0 0 0;
+      display: grid;
+      grid-template-columns: 1fr 1fr 1.35fr;
+      background: var(--surface);
+      border-top: 1px solid var(--line);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    .qb-m a {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      height: 3.5rem;
+      color: var(--ink);
+      text-decoration: none;
+      font-family: var(--sans);
+      font-size: 0.95rem;
+      font-weight: 600;
+    }
+    .qb-m a + a { border-left: 1px solid var(--line-soft); }
+    .qb-m .qb-m-main {
+      background: var(--accent);
+      color: #fff;
+      border-left: 0;
+    }
+    :global(body:has(.qb-m)) {
+      padding-bottom: calc(3.5rem + env(safe-area-inset-bottom, 0px));
+    }
+  }
+
+  @media print {
+    .qb, .qb-m { display: none !important; }
+  }
+</style>

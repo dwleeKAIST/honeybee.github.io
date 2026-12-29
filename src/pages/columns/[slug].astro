@@ -3,12 +3,27 @@ import Base from '../../layouts/Base.astro';
 import { clinic } from '../../data/clinic';
 import { getCollection, render } from 'astro:content';
 import { isoDate, koreanDate } from '../../lib/date';
+import ColumnCard from '../../components/ColumnCard.astro';
 
 export async function getStaticPaths() {
   const columns = await getCollection('columns');
   return columns.map((c) => ({ params: { slug: c.id }, props: { entry: c } }));
 }
 const { entry } = Astro.props;
+
+// 이전 글 / 다음 글 (날짜순), 다른 칼럼 4편 (같은 분류를 먼저, 그다음 최신순)
+const all = (await getCollection('columns')).sort(
+  (a, b) => b.data.date.getTime() - a.data.date.getTime(),
+);
+const idx = all.findIndex((c) => c.id === entry.id);
+const newer = idx > 0 ? all[idx - 1] : null;
+const older = idx < all.length - 1 ? all[idx + 1] : null;
+const groupOf = (c: (typeof all)[number]) => c.data.category.split('·')[0].trim();
+const others = all.filter((c) => c.id !== entry.id);
+const more = [
+  ...others.filter((c) => groupOf(c) === groupOf(entry)),
+  ...others.filter((c) => groupOf(c) !== groupOf(entry)),
+].slice(0, 4);
 const { Content } = await render(entry);
 const { title, seoTitle, summary, date, author, category, related } = entry.data;
 
@@ -78,8 +93,35 @@ const jsonLd = [
     </p>
   </section>
 
-  <hr class="rule" />
-  <p><a href="/columns/">← 건강칼럼 목록</a> · <a href="/faq/">자주 묻는 질문</a></p>
+  {more.length > 0 && (
+    <section class="sec col-more">
+      <h2>다른 칼럼</h2>
+      <ul class="more-grid">
+        {more.map((c) => (
+          <li><ColumnCard entry={c} variant="mini" h="h3" /></li>
+        ))}
+      </ul>
+    </section>
+  )}
+
+  <nav class="col-pn" aria-label="이전 글과 다음 글">
+    {older ? (
+      <a class="pn pn-prev" href={`/columns/${older.id}/`}>
+        <small>이전 글</small>
+        <span>{older.data.title}</span>
+      </a>
+    ) : <span class="pn pn-empty" />}
+    {newer ? (
+      <a class="pn pn-next" href={`/columns/${newer.id}/`}>
+        <small>다음 글</small>
+        <span>{newer.data.title}</span>
+      </a>
+    ) : <span class="pn pn-empty" />}
+  </nav>
+  <p class="col-back">
+    <a class="cta ghost" href="/columns/">목록으로</a>
+  </p>
+  <p class="col-faq"><a href="/faq/">자주 묻는 질문</a>도 함께 보세요.</p>
 
   <style>
     .crumb {
@@ -151,6 +193,50 @@ const jsonLd = [
       font-size: 0.86rem;
       color: var(--ink-soft);
     }
+    /* 다른 칼럼 · 이전/다음 글 */
+    .more-grid {
+      list-style: none;
+      margin: 1.1rem 0 0;
+      padding: 0;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.6rem 1rem;
+    }
+    @media (min-width: 46rem) {
+      .more-grid { grid-template-columns: repeat(4, 1fr); }
+    }
+    .col-pn {
+      display: grid;
+      grid-template-columns: 1fr;
+      margin-top: 3rem;
+      border-top: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+    }
+    .pn {
+      display: grid;
+      gap: 0.2rem;
+      padding: 1rem 0;
+      color: var(--ink);
+      text-decoration: none;
+    }
+    .pn:not(.pn-empty) + .pn:not(.pn-empty) { border-top: 1px solid var(--line-soft); }
+    .pn small { font-size: 0.8rem; color: var(--ink-soft); }
+    .pn span {
+      font-weight: 600;
+      font-size: 0.96rem;
+      word-break: keep-all;
+    }
+    a.pn:hover span { color: var(--accent); }
+    .pn-empty { display: none; }
+    @media (min-width: 40rem) {
+      .col-pn { grid-template-columns: 1fr 1fr; }
+      .pn-empty { display: block; }
+      .pn + .pn { border-top: 0; border-left: 1px solid var(--line-soft); padding-left: 1.25rem; }
+      .pn-next { text-align: right; }
+      .pn:first-child { padding-right: 1.25rem; }
+    }
+    .col-back { margin: 2rem 0 0.6rem; text-align: center; }
+    .col-faq { text-align: center; font-size: 0.9rem; color: var(--ink-soft); }
     /* 마크다운으로 쓴 번호 목록 — 진료 과정 순서 */
     article.prose ol {
       padding-left: 1.3rem;

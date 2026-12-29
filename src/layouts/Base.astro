@@ -1,6 +1,7 @@
 ---
 import { clinic } from '../data/clinic';
 import DecoctionTicker from '../components/DecoctionTicker.astro';
+import QuickBar from '../components/QuickBar.astro';
 import { img } from '../lib/img';
 
 // 헤더 좌상단 로고. 가로형 로고(logo-horizontal)에 들어 있는 마크와 같은
@@ -16,8 +17,10 @@ interface Props {
   jsonLd?: object[];
   /** 작성 중인 페이지의 임시 색인 차단. 완성되면 제거합니다. */
   noindex?: boolean;
+  /** 모바일 아래 예약 띠. 자기 띠가 따로 있는 페이지(공진단)만 false */
+  mobileBar?: boolean;
 }
-const { title, description, jsonLd = [], noindex = false } = Astro.props;
+const { title, description, jsonLd = [], noindex = false, mobileBar = true } = Astro.props;
 
 const clinicLd = {
   '@context': 'https://schema.org',
@@ -185,7 +188,7 @@ const isCurrent = (href: string) =>
   </head>
   <body>
     <a class="skip" href="#main">본문으로 건너뛰기</a>
-    <header class="site-header">
+    <header class="site-header" id="top">
       <div class="header-inner">
         <a class="brand" href="/">
           {brandMark && (
@@ -281,6 +284,8 @@ const isCurrent = (href: string) =>
         </p>
       </div>
     </footer>
+
+    <QuickBar mobileBar={mobileBar} />
 
     <style is:global>
       :root {

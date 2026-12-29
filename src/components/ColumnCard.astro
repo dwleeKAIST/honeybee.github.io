@@ -1,0 +1,191 @@
+---
+// 건강칼럼 카드. 목록(/columns/)과 글 아래 '다른 칼럼'에서 씁니다.
+//
+// 사진은 글 frontmatter 의 cover 로 정합니다(public/images/ 의 파일 이름).
+// 사진이 없는 글은 분류 이름('수험생 · 두통' → 수험생 / 두통)으로 된
+// 카드를 그립니다. 사진은 원내에서 직접 찍은 것만 쓰고, 치료 전후 사진은
+// 넣지 않습니다(의료법 제56조 제2항).
+import type { CollectionEntry } from 'astro:content';
+import { img } from '../lib/img';
+import { isoDate, koreanDate } from '../lib/date';
+
+interface Props {
+  entry: CollectionEntry<'columns'>;
+  /** feature: 목록 맨 위 큰 카드 · card: 목록 격자 · mini: 글 아래 다른 칼럼 */
+  variant?: 'feature' | 'card' | 'mini';
+  /** 제목 태그 */
+  h?: 'h2' | 'h3';
+  /** 첫 화면에 보이는 사진이면 true (지연 로딩 끔) */
+  eager?: boolean;
+}
+const { entry, variant = 'card', h = 'h2', eager = false } = Astro.props;
+const { title, summary, date, category, cover, coverAlt } = entry.data;
+const H = h;
+const src = cover ? img(cover) : null;
+const [group, topic] = category.includes('·')
+  ? category.split('·').map((s) => s.trim())
+  : [category, ''];
+// 분류마다 바탕색을 조금씩 달리합니다. 없는 분류는 기본색.
+const TONE: Record<string, string> = {
+  수험생: 'olive',
+  소아: 'sand',
+  '진료 이야기': 'clay',
+};
+const tone = TONE[group] ?? 'base';
+---
+
+<a class:list={['cc', `cc-${variant}`]} href={`/columns/${entry.id}/`}>
+  <span class="cc-frame">
+    {src ? (
+      <img
+        src={src}
+        alt={coverAlt ?? ''}
+        width="800"
+        height="600"
+        loading={eager ? 'eager' : 'lazy'}
+        decoding="async"
+      />
+    ) : (
+      <span class:list={['cc-type', `tone-${tone}`]} aria-hidden="true">
+        <small>{group}</small>
+        <b>{topic || group}</b>
+      </span>
+    )}
+  </span>
+  <span class="cc-body">
+    <span class="cc-cat">{category}</span>
+    <H class="cc-t">{title}</H>
+    {variant !== 'mini' && <span class="cc-s">{summary}</span>}
+    <time class="cc-d" datetime={isoDate(date)}>{koreanDate(date)}</time>
+  </span>
+</a>
+
+<style>
+  .cc {
+    display: grid;
+    color: var(--ink);
+    text-decoration: none;
+  }
+  .cc:hover .cc-t { color: var(--accent); }
+  .cc:hover .cc-frame img { transform: scale(1.02); }
+
+  .cc-frame {
+    display: block;
+    overflow: hidden;
+    aspect-ratio: 3 / 2;
+    background: var(--sunk);
+  }
+  .cc-frame img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.3s ease;
+  }
+
+  /* 사진 없는 글 — 분류 이름 카드 */
+  .cc-type {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    height: 100%;
+    padding: 1rem 1.1rem 1.05rem;
+    background: #e9e4d8;
+  }
+  .cc-type small {
+    font-family: var(--sans);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    color: var(--olive);
+  }
+  .cc-type b {
+    font-family: var(--head);
+    font-weight: 600;
+    font-size: clamp(1.4rem, 4.5vw, 1.9rem);
+    line-height: 1.25;
+    color: var(--ink);
+    padding-top: 0.7rem;
+    border-top: 1px solid rgb(41 43 40 / 0.18);
+  }
+  .tone-olive { background: #e4e5d6; }
+  .tone-sand { background: #efe3d2; }
+  .tone-clay { background: #eadccb; }
+
+  .cc-body {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    padding-top: 0.85rem;
+  }
+  .cc-cat {
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--accent);
+  }
+  .cc-t {
+    margin: 0;
+    font-family: var(--sans);
+    font-size: 1.06rem;
+    font-weight: 700;
+    line-height: 1.5;
+    letter-spacing: -0.02em;
+    word-break: keep-all;
+    transition: color 0.15s ease;
+  }
+  .cc-s {
+    font-size: 0.9rem;
+    line-height: 1.7;
+    color: var(--ink-soft);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .cc-d {
+    margin-top: 0.15rem;
+    font-size: 0.8rem;
+    color: var(--ink-soft);
+  }
+
+  /* 목록 격자 — 좁은 화면에서는 작은 사진 + 글 한 줄 */
+  @media (max-width: 33.99rem) {
+    .cc-card {
+      grid-template-columns: 6.4rem 1fr;
+      gap: 0.95rem;
+      align-items: start;
+    }
+    .cc-card .cc-frame { aspect-ratio: 1; }
+    .cc-card .cc-body { padding-top: 0; }
+    .cc-card .cc-type { padding: 0.55rem 0.6rem 0.6rem; }
+    .cc-card .cc-type small { font-size: 0.6rem; letter-spacing: 0.08em; }
+    .cc-card .cc-type b { font-size: 1.05rem; padding-top: 0.4rem; }
+    .cc-card .cc-s { display: none; }
+    .cc-card .cc-t { font-size: 1rem; }
+  }
+
+  /* 목록 맨 위 큰 카드 */
+  .cc-feature .cc-frame { aspect-ratio: 16 / 10; }
+  .cc-feature .cc-body { padding-top: 1.1rem; gap: 0.45rem; }
+  .cc-feature .cc-t {
+    font-size: clamp(1.25rem, 3.6vw, 1.6rem);
+    line-height: 1.4;
+  }
+  .cc-feature .cc-s { -webkit-line-clamp: 3; font-size: 0.96rem; }
+  .cc-feature .cc-type { padding: 1.4rem 1.5rem; }
+  .cc-feature .cc-type b { font-size: clamp(1.8rem, 5vw, 2.6rem); }
+  @media (min-width: 46rem) {
+    .cc-feature {
+      grid-template-columns: 1.2fr 1fr;
+      gap: 2rem;
+      align-items: center;
+    }
+    .cc-feature .cc-body { padding-top: 0; }
+  }
+
+  /* 글 아래 다른 칼럼 */
+  .cc-mini .cc-t { font-size: 0.95rem; }
+  .cc-mini .cc-type { padding: 0.7rem 0.8rem; }
+  .cc-mini .cc-type small { font-size: 0.62rem; letter-spacing: 0.1em; }
+  .cc-mini .cc-type b { font-size: 1.2rem; padding-top: 0.45rem; }
+</style>
