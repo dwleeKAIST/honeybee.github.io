@@ -5,6 +5,8 @@ summary: 약재 검수와 보관부터 녹용 선전, 향이 있는 약재의 �
 date: '2026-12-26T09:48:00+09:00'
 author: 김은미 대표원장
 category: 진료 이야기 · 탕전실
+cover: col-tang-herbs-1
+coverAlt: 조제를 위해 계량해 둔 여러 약재
 related:
   - href: /chuppyak/
     label: 원내 조제탕전실 · 첩약 건강보험 안내

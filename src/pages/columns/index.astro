@@ -2,7 +2,7 @@
 import Base from '../../layouts/Base.astro';
 import { clinic } from '../../data/clinic';
 import { getCollection } from 'astro:content';
-import { isoDate, koreanDate } from '../../lib/date';
+import ColumnCard from '../../components/ColumnCard.astro';
 
 // 건강칼럼 목록. src/content/columns/*.md 를 추가하면 여기에 자동으로
 // 들어가고 sitemap 에도 포함됩니다. 최신 글이 위로 옵니다.
@@ -31,19 +31,17 @@ const columns = (await getCollection('columns')).sort(
   {columns.length === 0 ? (
     <p class="note">아직 올린 글이 없습니다.</p>
   ) : (
-    <ul class="plain">
-      {columns.map((c) => (
-        <li>
-          <p class="col-meta">
-            <time datetime={isoDate(c.data.date)}>{koreanDate(c.data.date)}</time>
-            <span class="dot">·</span>
-            <span>{c.data.category}</span>
-          </p>
-          <a href={`/columns/${c.id}/`}>{c.data.title}</a>
-          <span class="summary">{c.data.summary}</span>
-        </li>
-      ))}
-    </ul>
+    <>
+      <p class="col-count">전체 글 <b>{columns.length}</b>편</p>
+      <div class="col-feature">
+        <ColumnCard entry={columns[0]} variant="feature" eager />
+      </div>
+      <ul class="col-grid">
+        {columns.slice(1).map((c) => (
+          <li><ColumnCard entry={c} /></li>
+        ))}
+      </ul>
+    </>
   )}
 
   <h2>상담과 예약</h2>
@@ -58,14 +56,39 @@ const columns = (await getCollection('columns')).sort(
   </p>
 
   <style>
-    .col-meta {
-      margin: 0 0 0.2rem;
-      font-size: 0.85rem;
+    .col-count {
+      margin: 2rem 0 1rem;
+      font-size: 0.88rem;
       color: var(--ink-soft);
     }
-    .col-meta .dot {
-      margin: 0 0.4rem;
-      color: var(--line);
+    .col-count b { color: var(--ink); }
+    .col-feature {
+      padding-bottom: 2.2rem;
+      border-bottom: 1px solid var(--line);
     }
+    .col-grid {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 0;
+    }
+    .col-grid li {
+      padding: 1.1rem 0;
+      border-bottom: 1px solid var(--line-soft);
+    }
+    @media (min-width: 34rem) {
+      .col-grid {
+        grid-template-columns: 1fr 1fr;
+        gap: 2.4rem 1.5rem;
+        padding-top: 2.2rem;
+      }
+      .col-grid li { padding: 0; border: 0; }
+    }
+    @media (min-width: 52rem) {
+      .col-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+    h2 { margin-top: 3.5rem; }
   </style>
 </Base>

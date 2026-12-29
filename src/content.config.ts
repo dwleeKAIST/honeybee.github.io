@@ -41,6 +41,10 @@ const columns = defineCollection({
     date: z.coerce.date(), // 발행일 'YYYY-MM-DD'
     author: z.string().default('김은미 대표원장'),
     category: z.string().default('진료 이야기'),
+    // 목록 카드 사진(선택). public/images/ 의 파일 이름을 확장자 없이 적습니다.
+    // 원내에서 직접 찍은 사진만 씁니다. 없으면 분류 이름으로 된 카드가 나갑니다.
+    cover: z.string().optional(),
+    coverAlt: z.string().optional(),
     // 글 끝에 붙는 관련 페이지 링크
     related: z
       .array(z.object({ href: z.string(), label: z.string() }))
