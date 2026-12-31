@@ -1,0 +1,157 @@
+---
+// 진료시간 표 위의 '지금 진료 중 / 점심시간 / 진료 종료' 한 줄과,
+// 표에서 오늘 요일 줄 강조.
+//
+// 페이지는 미리 만들어 두는 정적 파일이라 '지금'은 방문자의 브라우저가
+// 한국 시간으로 계산합니다. 스크립트가 꺼져 있으면 이 줄은 보이지 않고
+// 표만 그대로 나갑니다.
+//
+// 시간은 src/data/clinic.ts 의 hours, 휴진일·공휴일은 closedDates ·
+// publicHolidays 에서 가져옵니다. 오늘 줄 강조는 표의 행에 붙은
+// data-dow(0=일 … 6=토) 를 봅니다.
+import { clinic } from '../data/clinic';
+
+const DOW: Record<string, number> = { 일: 0, 월: 1, 화: 2, 수: 3, 목: 4, 금: 5, 토: 6 };
+type Slot = { open: string; close: string; lunch?: [string, string] };
+const week: (Slot | null)[] = Array(7).fill(null);
+for (const h of clinic.hours) {
+  const lunch = h.lunch ? (h.lunch.split(/[–~-]/).map((t) => t.trim()) as [string, string]) : undefined;
+  for (const ch of h.days) if (ch in DOW) week[DOW[ch]] = { open: h.open, close: h.close, lunch };
+}
+const data = JSON.stringify({
+  week,
+  closed: clinic.closedDates,
+  holidays: clinic.publicHolidays,
+  lastMin: 30, // 접수 마감은 진료 종료 30분 전 (clinic.lastReception)
+});
+---
+
+<p class="open-status" data-hours={data} hidden>
+  <span class="os-dot" aria-hidden="true"></span>
+  <span class="os-t"></span>
+</p>
+
+<script>
+  const NAMES = ['일', '월', '화', '수', '목', '금', '토'];
+  const toMin = (t: string) => {
+    const [h, m] = t.split(':').map(Number);
+    return h * 60 + m;
+  };
+  // 방문자가 어느 나라에 있든 한국 시간으로 계산합니다
+  const fmt = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Seoul',
+    year: 'numeric', month: '2-digit', day: '2-digit',
+    hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
+  });
+  const kst = (d: Date) => {
+    const p = Object.fromEntries(fmt.formatToParts(d).map((x) => [x.type, x.value]));
+    const ymd = `${p.year}-${p.month}-${p.day}`;
+    const dow = new Date(`${ymd}T00:00:00Z`).getUTCDay();
+    return { ymd, dow, min: Number(p.hour) * 60 + Number(p.minute) };
+  };
+
+  function update() {
+    for (const el of document.querySelectorAll<HTMLElement>('.open-status')) {
+      const d = JSON.parse(el.dataset.hours!);
+      const now = new Date();
+      const t = kst(now);
+      const slot = d.week[t.dow];
+      const isClosed = (ymd: string) => d.closed.includes(ymd);
+      const isHoliday = (ymd: string) => d.holidays.includes(ymd);
+
+      // 다음 진료일 — 일요일·휴진일은 건너뜁니다. 그날이 공휴일이면
+      // 진료 여부가 정해져 있지 않아 '전화로 확인' 으로 돌립니다.
+      const next = () => {
+        for (let i = 1; i <= 8; i++) {
+          const n = kst(new Date(now.getTime() + i * 86400000));
+          if (isClosed(n.ymd) || !d.week[n.dow]) continue;
+          const when = i === 1 ? '내일' : `${NAMES[n.dow]}요일`;
+          if (isHoliday(n.ymd)) return `${when}은 공휴일이라 진료 여부를 전화로 확인해 주세요`;
+          return `${when} ${d.week[n.dow].open}부터 진료합니다`;
+        }
+        return '';
+      };
+
+      let state = 'off';
+      let text = '';
+      if (isClosed(t.ymd)) {
+        text = `오늘은 휴진합니다 · ${next()}`;
+      } else if (isHoliday(t.ymd)) {
+        state = 'warn';
+        text = '오늘은 공휴일입니다 · 휴진하거나 단축진료하니 전화로 확인해 주세요';
+      } else if (!slot) {
+        text = `오늘은 정기휴무입니다 · ${next()}`;
+      } else {
+        const open = toMin(slot.open);
+        const close = toMin(slot.close);
+        const last = close - d.lastMin;
+        const lunch = slot.lunch?.map(toMin);
+        if (t.min < open) {
+          text = `진료 전입니다 · 오늘 ${slot.open}부터 진료합니다`;
+        } else if (lunch && t.min >= lunch[0] && t.min < lunch[1]) {
+          state = 'warn';
+          text = `점심시간입니다 · ${slot.lunch![1]}에 다시 진료합니다`;
+        } else if (t.min < last) {
+          state = 'on';
+          const h = String(Math.floor(last / 60)).padStart(2, '0');
+          const m = String(last % 60).padStart(2, '0');
+          text = `지금 진료 중입니다 · 오늘 ${slot.close}까지 (접수 마감 ${h}:${m})`;
+        } else if (t.min < close) {
+          state = 'warn';
+          text = `오늘 접수가 마감되었습니다 · ${next()}`;
+        } else {
+          text = `오늘 진료가 끝났습니다 · ${next()}`;
+        }
+      }
+      el.dataset.state = state;
+      el.querySelector('.os-t')!.textContent = text;
+      el.hidden = false;
+
+      document.querySelectorAll<HTMLElement>('[data-dow]').forEach((row) => {
+        const today = row.dataset.dow!.split(' ').map(Number).includes(t.dow);
+        row.classList.toggle('is-today', today);
+        if (today) row.setAttribute('aria-current', 'date');
+        else row.removeAttribute('aria-current');
+      });
+    }
+  }
+  update();
+  setInterval(update, 60000);
+</script>
+
+<style>
+  .open-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    margin: 0 0 1rem;
+    padding: 0.45rem 0.9rem 0.45rem 0.75rem;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    /* 좁은 화면에서 두 줄이 되어도 어색하지 않게 알약 모양 대신 둥근 모서리 */
+    border-radius: 0.9rem;
+    font-family: var(--sans);
+    font-size: 0.9rem;
+    line-height: 1.45;
+    color: var(--ink);
+  }
+  .open-status[hidden] { display: none; }
+  .os-dot {
+    flex: none;
+    width: 0.55rem;
+    height: 0.55rem;
+    border-radius: 50%;
+    background: #9a9a92;
+  }
+  .open-status[data-state='on'] .os-dot {
+    background: #3f8f4f;
+    box-shadow: 0 0 0 3px rgb(63 143 79 / 0.18);
+  }
+  .open-status[data-state='warn'] .os-dot { background: var(--accent); }
+
+  /* 표에서 오늘 요일 줄 */
+  :global(.is-today) {
+    background: color-mix(in srgb, var(--accent) 9%, transparent);
+  }
+  :global(.is-today) > :first-child { color: var(--accent-ink); }
+</style>
