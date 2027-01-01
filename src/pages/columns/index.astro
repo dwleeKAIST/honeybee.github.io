@@ -18,6 +18,11 @@ const description =
 const columns = (await getCollection('columns')).sort(
   (a, b) => b.data.date.getTime() - a.data.date.getTime(),
 );
+// 분류 버튼 — '수험생 · 두통' 의 앞부분(수험생)으로 묶습니다. 글이 많은
+// 묶음이 앞에 옵니다. 스크립트가 꺼져 있으면 버튼 없이 전체 글이 보입니다.
+const groupOf = (c: (typeof columns)[number]) => c.data.category.split('·')[0].trim();
+const groups = [...columns.reduce((m, c) => m.set(groupOf(c), (m.get(groupOf(c)) ?? 0) + 1), new Map<string, number>())]
+  .sort((a, b) => b[1] - a[1]);
 ---
 
 <Base title={title} description={description}>
@@ -32,13 +37,21 @@ const columns = (await getCollection('columns')).sort(
     <p class="note">아직 올린 글이 없습니다.</p>
   ) : (
     <>
-      <p class="col-count">전체 글 <b>{columns.length}</b>편</p>
-      <div class="col-feature">
+      {groups.length > 1 && (
+        <div class="col-filter" role="group" aria-label="분류별로 보기" hidden>
+          <button type="button" aria-pressed="true" data-g="">전체 <span>{columns.length}</span></button>
+          {groups.map(([g, n]) => (
+            <button type="button" aria-pressed="false" data-g={g}>{g} <span>{n}</span></button>
+          ))}
+        </div>
+      )}
+      <p class="col-count" aria-live="polite">전체 글 <b>{columns.length}</b>편</p>
+      <div class="col-feature" data-g={groupOf(columns[0])}>
         <ColumnCard entry={columns[0]} variant="feature" eager />
       </div>
       <ul class="col-grid">
         {columns.slice(1).map((c) => (
-          <li><ColumnCard entry={c} /></li>
+          <li data-g={groupOf(c)}><ColumnCard entry={c} /></li>
         ))}
       </ul>
     </>
@@ -55,7 +68,60 @@ const columns = (await getCollection('columns')).sort(
     <a class="cta ghost" href={`tel:${clinic.phone}`}>전화 {clinic.phone}</a>
   </p>
 
+  <script>
+    // 분류 버튼. 고른 묶음만 남기고, 고른 묶음의 가장 최근 글이 맨 위 큰
+    // 카드 자리에 오지는 않습니다 — 큰 카드는 '전체' 에서만 보입니다.
+    const bar = document.querySelector<HTMLElement>('.col-filter');
+    if (bar) {
+      bar.hidden = false;
+      const count = document.querySelector('.col-count');
+      const feature = document.querySelector<HTMLElement>('.col-feature');
+      const items = [...document.querySelectorAll<HTMLElement>('.col-grid > li')];
+      bar.addEventListener('click', (e) => {
+        const btn = (e.target as HTMLElement).closest('button');
+        if (!btn) return;
+        const g = btn.dataset.g ?? '';
+        bar.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+        let n = 0;
+        if (feature) {
+          const on = !g || feature.dataset.g === g;
+          feature.hidden = !on;
+          if (on) n++;
+        }
+        for (const li of items) {
+          const on = !g || li.dataset.g === g;
+          li.hidden = !on;
+          if (on) n++;
+        }
+        if (count) count.innerHTML = `${g || '전체'} 글 <b>${n}</b>편`;
+      });
+    }
+  </script>
+
   <style>
+    .col-filter {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      margin: 2rem 0 0;
+    }
+    .col-filter[hidden] { display: none; }
+    .col-filter button {
+      padding: 0.45rem 0.95rem;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: var(--surface);
+      color: var(--ink);
+      font: 500 0.88rem/1.4 var(--sans);
+      cursor: pointer;
+    }
+    .col-filter button span { color: var(--ink-soft); font-size: 0.8rem; margin-left: 0.15rem; }
+    .col-filter button:hover { border-color: var(--accent); }
+    .col-filter button[aria-pressed='true'] { background: var(--ink); border-color: var(--ink); color: #fff; }
+    .col-filter button[aria-pressed='true'] span { color: rgb(255 255 255 / 0.7); }
+    .col-filter button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .col-filter + .col-count { margin-top: 1.1rem; }
+    .col-grid > li[hidden], .col-feature[hidden] { display: none; }
     .col-count {
       margin: 2rem 0 1rem;
       font-size: 0.88rem;

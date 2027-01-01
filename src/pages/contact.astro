@@ -4,6 +4,7 @@ import HolidayNotice from '../components/HolidayNotice.astro';
 import { clinic } from '../data/clinic';
 import Photos from '../components/Photos.astro';
 import VisitMap from '../components/VisitMap.astro';
+import OpenStatus from '../components/OpenStatus.astro';
 import { photos } from '../lib/img';
 const desc = `화성시 동탄구 목동 시호한의원 오시는 길. 리더스타워 2층, 지하 주차장과 맞은편 공영주차장 이용 안내.`;
 ---
@@ -130,10 +131,11 @@ const desc = `화성시 동탄구 목동 시호한의원 오시는 길. 리더�
     <>
       <h2>진료시간은 어떻게 되나요?</h2>
       <p>원장별로 진료하는 요일이 다릅니다. <a href="/doctors/#schedule">원장별 진료 요일</a>을 확인해 주세요.</p>
+      <OpenStatus />
       <table class="hours">
         <tbody>
           {clinic.hours.map((h) => (
-            <tr>
+            <tr data-dow={[...h.days].filter((c) => '일월화수목금토'.includes(c)).map((c) => '일월화수목금토'.indexOf(c)).join(' ')}>
               <th scope="row">{h.days}</th>
               <td>
                 {h.open}–{h.close}
@@ -142,7 +144,7 @@ const desc = `화성시 동탄구 목동 시호한의원 오시는 길. 리더�
               </td>
             </tr>
           ))}
-          <tr>
+          <tr data-dow="0">
             <th scope="row">일요일</th>
             <td>휴진</td>
           </tr>
@@ -195,8 +197,8 @@ const desc = `화성시 동탄구 목동 시호한의원 오시는 길. 리더�
 
   <style>
     table.hours { border-collapse: collapse; width: 100%; max-width: 32rem; }
-    table.hours th { text-align: left; font-weight: 600; white-space: nowrap; padding: 0.6rem 1rem 0.6rem 0; vertical-align: top; }
-    table.hours td { padding: 0.6rem 0; }
+    table.hours th { text-align: left; font-weight: 600; white-space: nowrap; padding: 0.6rem 1rem 0.6rem 0.6rem; vertical-align: top; }
+    table.hours td { padding: 0.6rem 0.6rem 0.6rem 0; }
     table.hours tr + tr th, table.hours tr + tr td { border-top: 1px solid var(--line); }
     .after-map { margin-top: 2.5rem; }
     .lunch, .note { display: block; font-size: 0.9rem; color: var(--ink-soft); }

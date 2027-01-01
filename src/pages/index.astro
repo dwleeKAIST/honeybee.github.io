@@ -9,6 +9,7 @@
 import Base from '../layouts/Base.astro';
 import HolidayNotice from '../components/HolidayNotice.astro';
 import VisitMap from '../components/VisitMap.astro';
+import OpenStatus from '../components/OpenStatus.astro';
 import { clinic } from '../data/clinic';
 import { img, photos, imgSize } from '../lib/img';
 import { getCollection } from 'astro:content';
@@ -436,9 +437,10 @@ const spanText =
     <div class="visit-grid">
       <div>
         <h3>진료시간</h3>
+        <OpenStatus />
         <ul class="hours-plain">
           {clinic.hours.map((h) => (
-            <li>
+            <li data-dow={[...h.days].filter((c) => '일월화수목금토'.includes(c)).map((c) => '일월화수목금토'.indexOf(c)).join(' ')}>
               <span class="d">{h.days}</span>
               <span class="t">
                 {h.open}–{h.close}
@@ -447,7 +449,7 @@ const spanText =
               </span>
             </li>
           ))}
-          <li><span class="d">일요일</span><span class="t">휴진</span></li>
+          <li data-dow="0"><span class="d">일요일</span><span class="t">휴진</span></li>
         </ul>
         <HolidayNotice />
         <p class="fine">{clinic.closedDays}. {clinic.lastReception}</p>
@@ -742,7 +744,7 @@ const spanText =
     .hours-plain { list-style: none; margin: 0 0 1rem; padding: 0; font-family: var(--sans); }
     .hours-plain li {
       display: flex; gap: 1rem; align-items: baseline;
-      padding: 0.55rem 0; border-bottom: 1px solid var(--line-soft);
+      padding: 0.55rem 0.6rem; border-bottom: 1px solid var(--line-soft);
       font-size: 0.96rem;
     }
     .hours-plain .d { min-width: 4.5rem; font-weight: 600; }

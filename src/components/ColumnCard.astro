@@ -2,10 +2,14 @@
 // 건강칼럼 카드. 목록(/columns/)과 글 아래 '다른 칼럼'에서 씁니다.
 //
 // 사진은 글 frontmatter 의 cover 로 정합니다(public/images/ 의 파일 이름).
-// 사진이 없는 글은 분류 이름('수험생 · 두통' → 수험생 / 두통)으로 된
-// 카드를 그립니다. 사진은 원내에서 직접 찍은 것만 쓰고, 치료 전후 사진은
-// 넣지 않습니다(의료법 제56조 제2항).
-import type { CollectionEntry } from 'astro:content';
+// 사진이 없는 글은 같은 틀의 썸네일을 그립니다 — 글 번호, 제목, 쓴 원장의
+// 사진. 사진은 원내에서 직접 찍은 것만 쓰고, 치료 전후 사진은 넣지
+// 않습니다(의료법 제56조 제2항).
+//
+// 글쓴이 사진은 아래 AUTHOR_PHOTO 에 author 값 그대로 적습니다. 새 원장이
+// 글을 쓰면 public/images/col-thumb-*.webp (어깨 위로 자른 사진)를 만들어
+// 한 줄 추가하세요. 없으면 사진 없이 글자만 나갑니다.
+import { getCollection, type CollectionEntry } from 'astro:content';
 import { img } from '../lib/img';
 import { isoDate, koreanDate } from '../lib/date';
 
@@ -19,7 +23,7 @@ interface Props {
   eager?: boolean;
 }
 const { entry, variant = 'card', h = 'h2', eager = false } = Astro.props;
-const { title, summary, date, category, cover, coverAlt } = entry.data;
+const { title, summary, date, category, cover, coverAlt, author } = entry.data;
 const H = h;
 const src = cover ? img(cover) : null;
 const [group, topic] = category.includes('·')
@@ -32,6 +36,21 @@ const TONE: Record<string, string> = {
   '진료 이야기': 'clay',
 };
 const tone = TONE[group] ?? 'base';
+
+const AUTHOR_PHOTO: Record<string, string> = {
+  '김은미 대표원장': 'col-thumb-kim-eunmi',
+};
+const portrait = AUTHOR_PHOTO[author] ? img(AUTHOR_PHOTO[author]) : null;
+
+// 글 번호 — 올린 순서대로 No.01 부터. 글을 지우면 뒤 번호가 당겨집니다.
+const order = (await getCollection('columns'))
+  .sort((a, b) => a.data.date.getTime() - b.data.date.getTime())
+  .map((c) => c.id);
+const no = String(order.indexOf(entry.id) + 1).padStart(2, '0');
+
+// 읽는 시간 — 한글 본문을 1분에 500자로 잡습니다(공백·마크다운 기호 제외).
+const chars = (entry.body ?? '').replace(/[\s#*>|\-\[\]()!_`]/g, '').length;
+const minutes = Math.max(1, Math.round(chars / 500));
 ---
 
 <a class:list={['cc', `cc-${variant}`]} href={`/columns/${entry.id}/`}>
@@ -46,9 +65,13 @@ const tone = TONE[group] ?? 'base';
         decoding="async"
       />
     ) : (
-      <span class:list={['cc-type', `tone-${tone}`]} aria-hidden="true">
-        <small>{group}</small>
-        <b>{topic || group}</b>
+      <span class:list={['cc-tpl', `tone-${tone}`]} aria-hidden="true">
+        {portrait && <img class="cc-por" src={portrait} alt="" width="480" height="507" loading={eager ? 'eager' : 'lazy'} decoding="async" />}
+        <span class="cc-tx">
+          <small><span>COLUMN </span>No.{no}</small>
+          <b class="cc-tt">{title}</b>
+          <b class="cc-tp">{topic || group}</b>
+        </span>
       </span>
     )}
   </span>
@@ -56,7 +79,10 @@ const tone = TONE[group] ?? 'base';
     <span class="cc-cat">{category}</span>
     <H class="cc-t">{title}</H>
     {variant !== 'mini' && <span class="cc-s">{summary}</span>}
-    <time class="cc-d" datetime={isoDate(date)}>{koreanDate(date)}</time>
+    <span class="cc-d">
+      <time datetime={isoDate(date)}>{koreanDate(date)}</time>
+      {variant !== 'mini' && <> · 읽는 데 약 {minutes}분</>}
+    </span>
   </span>
 </a>
 
@@ -67,7 +93,7 @@ const tone = TONE[group] ?? 'base';
     text-decoration: none;
   }
   .cc:hover .cc-t { color: var(--accent); }
-  .cc:hover .cc-frame img { transform: scale(1.02); }
+  .cc:hover .cc-frame > img { transform: scale(1.02); }
 
   .cc-frame {
     display: block;
@@ -75,7 +101,7 @@ const tone = TONE[group] ?? 'base';
     aspect-ratio: 3 / 2;
     background: var(--sunk);
   }
-  .cc-frame img {
+  .cc-frame > img {
     display: block;
     width: 100%;
     height: 100%;
@@ -83,31 +109,60 @@ const tone = TONE[group] ?? 'base';
     transition: transform 0.3s ease;
   }
 
-  /* 사진 없는 글 — 분류 이름 카드 */
-  .cc-type {
+  /* 사진 없는 글 — 같은 틀의 썸네일(글 번호 · 제목 · 원장 사진) */
+  .cc-tpl {
+    position: relative;
+    display: block;
+    height: 100%;
+    background: #e9e4d8;
+    overflow: hidden;
+  }
+  /* 사진의 밝은 회색 배경이 바탕색에 스며들도록 곱하기로 겹칩니다 */
+  .cc-por {
+    position: absolute;
+    right: -4%;
+    bottom: 0;
+    height: 96%;
+    width: auto;
+    mix-blend-mode: multiply;
+    -webkit-mask-image: linear-gradient(to right, transparent 0, #000 32%);
+    mask-image: linear-gradient(to right, transparent 0, #000 32%);
+  }
+  .cc-tx {
+    position: relative;
     display: flex;
     flex-direction: column;
-    justify-content: space-between;
+    justify-content: flex-end;
+    gap: 0.55rem;
     height: 100%;
-    padding: 1rem 1.1rem 1.05rem;
-    background: #e9e4d8;
+    max-width: 63%;
+    padding: 1.1rem 0.9rem 1.15rem 1.2rem;
   }
-  .cc-type small {
+  .cc-tx small {
+    position: absolute;
+    top: 1.05rem;
+    left: 1.2rem;
     font-family: var(--sans);
-    font-size: 0.72rem;
+    font-size: 0.66rem;
     font-weight: 700;
-    letter-spacing: 0.14em;
-    color: var(--olive);
+    letter-spacing: 0.16em;
+    color: var(--accent);
+    white-space: nowrap;
   }
-  .cc-type b {
+  .cc-tt {
     font-family: var(--head);
     font-weight: 600;
-    font-size: clamp(1.4rem, 4.5vw, 1.9rem);
-    line-height: 1.25;
+    font-size: 1rem;
+    line-height: 1.45;
+    letter-spacing: -0.02em;
     color: var(--ink);
-    padding-top: 0.7rem;
-    border-top: 1px solid rgb(41 43 40 / 0.18);
+    word-break: keep-all;
+    display: -webkit-box;
+    -webkit-line-clamp: 4;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
   }
+  .cc-tp { display: none; }
   .tone-olive { background: #e4e5d6; }
   .tone-sand { background: #efe3d2; }
   .tone-clay { background: #eadccb; }
@@ -157,9 +212,11 @@ const tone = TONE[group] ?? 'base';
     }
     .cc-card .cc-frame { aspect-ratio: 1; }
     .cc-card .cc-body { padding-top: 0; }
-    .cc-card .cc-type { padding: 0.55rem 0.6rem 0.6rem; }
-    .cc-card .cc-type small { font-size: 0.6rem; letter-spacing: 0.08em; }
-    .cc-card .cc-type b { font-size: 1.05rem; padding-top: 0.4rem; }
+    .cc-card .cc-tx { max-width: none; padding: 0.5rem 0.55rem; }
+    .cc-card .cc-tx small { display: none; }
+    .cc-card .cc-tt { display: none; }
+    .cc-card .cc-tp { display: block; font-family: var(--head); font-weight: 600; font-size: 0.95rem; text-shadow: 0 0 6px #fff, 0 0 2px #fff; }
+    .cc-card .cc-por { right: -18%; height: 100%; }
     .cc-card .cc-s { display: none; }
     .cc-card .cc-t { font-size: 1rem; }
   }
@@ -172,8 +229,9 @@ const tone = TONE[group] ?? 'base';
     line-height: 1.4;
   }
   .cc-feature .cc-s { -webkit-line-clamp: 3; font-size: 0.96rem; }
-  .cc-feature .cc-type { padding: 1.4rem 1.5rem; }
-  .cc-feature .cc-type b { font-size: clamp(1.8rem, 5vw, 2.6rem); }
+  .cc-feature .cc-tx { padding: 1.6rem 1.8rem 1.9rem; max-width: 62%; }
+  .cc-feature .cc-tx small { top: 1.6rem; left: 1.8rem; font-size: 0.74rem; }
+  .cc-feature .cc-tt { font-size: clamp(1.3rem, 3.4vw, 1.9rem); -webkit-line-clamp: 4; }
   @media (min-width: 46rem) {
     .cc-feature {
       grid-template-columns: 1.2fr 1fr;
@@ -185,7 +243,9 @@ const tone = TONE[group] ?? 'base';
 
   /* 글 아래 다른 칼럼 */
   .cc-mini .cc-t { font-size: 0.95rem; }
-  .cc-mini .cc-type { padding: 0.7rem 0.8rem; }
-  .cc-mini .cc-type small { font-size: 0.62rem; letter-spacing: 0.1em; }
-  .cc-mini .cc-type b { font-size: 1.2rem; padding-top: 0.45rem; }
+  .cc-mini .cc-tx { padding: 0.7rem 0.8rem; }
+  .cc-mini .cc-tx small { top: 0.7rem; left: 0.8rem; font-size: 0.6rem; letter-spacing: 0.1em; }
+  .cc-mini .cc-tx small span { display: none; }
+  .cc-mini .cc-tt { display: none; }
+  .cc-mini .cc-tp { display: block; font-family: var(--head); font-weight: 600; font-size: 1.15rem; }
 </style>
