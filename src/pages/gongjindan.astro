@@ -271,9 +271,11 @@ const steps = [
     d: '복용을 시작한 뒤 소화 상태나 몸의 반응을 확인해 필요하면 복용 방법을 조절합니다.',
   },
 ];
+import SelfCheck from '../components/SelfCheck.astro';
+import { parentsTonicCheck } from '../data/self-checks';
 ---
 
-<Base title={title} description={description} jsonLd={faqLd} mobileBar={false}>
+<Base treatmentPage title={title} description={description} jsonLd={faqLd} mobileBar={false}>
   <section class="hero">
     <p class="eyebrow">한약 · 공진단</p>
     <h1>동탄 목동 공진단, 원내에서 직접 조제하는 시호한의원 공진단</h1>
@@ -561,6 +563,8 @@ const steps = [
       건강보험이 적용되지 않는 비급여 한약입니다.
     </p>
   </section>
+
+  <SelfCheck data={parentsTonicCheck} />
 
   <section class="sec">
     <h2>공진단 자주 묻는 질문</h2>

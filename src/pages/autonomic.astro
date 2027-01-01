@@ -148,9 +148,10 @@ const papers = [
   '관상동맥질환으로 진단된 만성 비정형 흉통의 한의진료 경과: 증례보고',
   '뇌동맥류 파열로 인한 지주막하 출혈 환자에서 중재적 치료 후 조절되지 않은 두통 치험 1례',
 ];
+import ConsultButtons from '../components/ConsultButtons.astro';
 ---
 
-<Base title={title} description={description} jsonLd={faqLd}>
+<Base treatmentPage title={title} description={description} jsonLd={faqLd}>
   <section class="hero">
     <p class="eyebrow">자율신경 · 한방내과</p>
     <h1>동탄 자율신경 진료 — 검사에서는 이상이 없다는데 계속 불편하신가요?</h1>
@@ -398,12 +399,7 @@ const papers = [
       시호한의원은 {clinic.address.body}에 있습니다.{' '}
       {clinic.firstVisitNote}
     </p>
-    <p class="cta-row">
-      <a class="cta" href={clinic.links.naverBooking}>상담 예약하기</a>
-    </p>
-    <p class="cta-sub">
-      전화 <a href={`tel:${clinic.phone}`}>{clinic.phone}</a> · <a href={clinic.links.kakaoChannel}>카카오톡 문의</a>
-    </p>
+    <ConsultButtons label="상담 예약하기" />
   </section>
 
 </Base>

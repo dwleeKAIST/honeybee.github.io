@@ -7,7 +7,7 @@ const faqs = (await getCollection('faq')).sort((a, b) => a.data.order - b.data.o
 const items = await Promise.all(
   faqs.map(async (f) => {
     const { Content } = await render(f);
-    return { question: f.data.question, body: f.body ?? '', Content };
+    return { id: f.id, question: f.data.question, body: f.body ?? '', Content };
   })
 );
 
@@ -44,8 +44,8 @@ const desc = '시호한의원에 자주 묻는 질문 — 보험 적용, 첫 방
 ---
 <Base title="동탄 한의원 자주 묻는 질문" description={desc} jsonLd={faqLd}>
   <h1>자주 묻는 질문</h1>
-  {items.map(({ question, Content }) => (
-    <section class="prose">
+  {items.map(({ id, question, Content }) => (
+    <section class="prose" id={id}>
       <h2>{question}</h2>
       <Content />
     </section>

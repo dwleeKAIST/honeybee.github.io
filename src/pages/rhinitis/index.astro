@@ -155,9 +155,12 @@ const faqLd = [
     })),
   },
 ];
+import ConsultButtons from '../../components/ConsultButtons.astro';
+import SelfCheck from '../../components/SelfCheck.astro';
+import { rhinitisFocusCheck } from '../../data/self-checks';
 ---
 
-<Base title={title} description={description} jsonLd={faqLd}>
+<Base treatmentPage title={title} description={description} jsonLd={faqLd}>
   <section class="hero">
     <p class="eyebrow">코편안 클리닉</p>
     <h1>동탄 비염 진료 — 코 안이 지금 어떤 상태인지 보고 시작합니다</h1>
@@ -332,6 +335,8 @@ const faqLd = [
     </p>
   </section>
 
+  <SelfCheck data={rhinitisFocusCheck} />
+
   <section class="sec">
     <h2>비염 진료 자주 묻는 질문</h2>
     <div class="faq">
@@ -350,12 +355,7 @@ const faqLd = [
       시호한의원은 {clinic.address.body}에 있습니다.
       비내시경으로 코 안을 먼저 확인한 뒤 무엇부터 다룰지 말씀드립니다. {clinic.firstVisitNote} {clinic.nightNote}
     </p>
-    <p class="cta-row">
-      <a class="cta" href={clinic.links.naverBooking}>비염 상담하기</a>
-    </p>
-    <p class="cta-sub">
-      전화 <a href={`tel:${clinic.phone}`}>{clinic.phone}</a> · <a href={clinic.links.kakaoChannel}>카카오톡 문의</a>
-    </p>
+    <ConsultButtons label="비염 상담하기" />
     <p class="cta-sub">
       <a href="/contact/#first-visit">처음 오시는 분 안내</a> ·{' '}
       <a href="/doctors/">진료하는 의료진</a>

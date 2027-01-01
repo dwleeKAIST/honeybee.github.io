@@ -12,8 +12,9 @@ import VisitMap from '../components/VisitMap.astro';
 import OpenStatus from '../components/OpenStatus.astro';
 import { clinic } from '../data/clinic';
 import { img, photos, imgSize } from '../lib/img';
-import { getCollection } from 'astro:content';
+import { getCollection, render } from 'astro:content';
 import PromoBanner from '../components/PromoBanner.astro';
+import ColumnCard from '../components/ColumnCard.astro';
 import { decoctions, hasDecoctions, formatDay } from '../data/decoctions';
 
 const treatments = (await getCollection('treatments')).sort(
@@ -33,6 +34,35 @@ const parkPhoto = img(photos.parkJonggyu);
 const signPhoto = img(photos.decoctionSign);
 const brewPhoto = img(photos.decoctionBrewing);
 const windowPhoto = img(photos.decoctionWindow);
+// 탕전 과정 사진 자리(선택). public/images/ 에 home-dispensary-1.webp,
+// home-dispensary-2.webp 를 넣으면 조제 현황 옆에 뜹니다. 파일이 없으면
+// img() 가 null 이라 자리 자체가 그려지지 않습니다(빈 칸·깨진 그림 없음).
+// 원내에서 직접 찍은 사진만, 환자가 보이지 않게 씁니다.
+const dispensaryExtra = ['home-dispensary-1', 'home-dispensary-2']
+  .map((n) => img(n))
+  .filter((x): x is string => Boolean(x));
+
+// 처음 오시는 분 FAQ 네 개 — /faq/ 의 글을 그대로 가져옵니다(src/content/faq/).
+// 답을 고치려면 그쪽 마크다운을 고치세요. 순서는 아래 배열 순서입니다.
+const HOME_FAQ = ['first-visit', 'first-visit-time', 'parking', 'booking-insurance'];
+const faqEntries = await getCollection('faq');
+const homeFaq = await Promise.all(
+  HOME_FAQ.map((id) => faqEntries.find((f) => f.id === id))
+    .filter((f): f is NonNullable<typeof f> => Boolean(f))
+    .map(async (f) => ({ id: f.id, q: f.data.question, Content: (await render(f)).Content })),
+);
+
+// 건강칼럼 — 최신 글 하나 + 소아 · 수험생 글을 최신순으로 채워 네 편
+const allColumns = (await getCollection('columns')).sort(
+  (a, b) => b.data.date.getTime() - a.data.date.getTime(),
+);
+const homeColumns = [
+  allColumns[0],
+  ...allColumns.slice(1).filter((c) => /^(소아|수험생)/.test(c.data.category)),
+  ...allColumns.slice(1).filter((c) => !/^(소아|수험생)/.test(c.data.category)),
+]
+  .filter(Boolean)
+  .slice(0, 4);
 
 // SECTION 03 — 네 영역. 지시서의 분류를 따르되 각 영역이 실제 진료
 // 페이지로 이어지게 묶었습니다. 이 묶음 덕분에 갱년기·소화·자율신경처럼
@@ -40,12 +70,18 @@ const windowPhoto = img(photos.decoctionWindow);
 // 증상으로 찾는 진입. 진료명을 모르고 오시는 분을 위한 자리라
 // 환자분이 실제로 쓰는 말로 적습니다. 링크는 모두 기존 진료 페이지입니다.
 const symptoms = [
-  { href: '/rhinitis/', t: '코막힘 · 재채기' },
+  { href: '/pain/', t: '목 · 어깨 · 허리 통증' },
+  { href: '/menstrual-pain/', t: '월경통 · PMS' },
+  { href: '/menopause/', t: '갱년기' },
+  { href: '/rhinitis/', t: '비염 · 코막힘' },
+  { href: '/pediatrics/', t: '아이 진료' },
   { href: '/digestion/', t: '더부룩함 · 소화불량' },
-  { href: '/pain/', t: '목 · 허리 · 관절 통증' },
-  { href: '/autonomic/', t: '잠들기 어려움 · 피로' },
-  { href: '/menstrual-pain/', t: '월경통 · 월경 전 불편' },
+  { href: '/autonomic/', t: '잠들기 어려움 · 두근거림' },
+  { href: '/gongjindan/', t: '피로 · 공진단' },
   { href: '/student-care/', t: '수험생 컨디션' },
+  { href: '/skin-care/#pigment', t: '기미 · 잡티' },
+  { href: '/facial-maeseon/', t: '리프팅 · 매선' },
+  { href: '/car-accident/', t: '교통사고' },
 ];
 
 // 첫 화면 예약 버튼 아래 한 줄. '21:00' → '21시' 처럼 사람이 읽는 꼴로
@@ -115,6 +151,28 @@ const care = [
     photo: null,
     alt: null,
   },
+  {
+    no: '05',
+    t: '교통사고 한방치료',
+    body: '사고 뒤 목·허리가 뻐근하거나 며칠 지나 불편이 시작되는 경우가 있습니다. 자동차보험으로 접수하고, 평일 야간까지 이어지는 통원 진료로 상태를 살핍니다.',
+    links: [
+      { href: '/car-accident/', t: '교통사고 진료 안내' },
+    ],
+    photo: null,
+    alt: null,
+  },
+  {
+    no: '06',
+    t: '피부미용 · 안면매선',
+    body: '기미·잡티 같은 색소와 탄력, 모공을 피부 상태에 맞춰 살핍니다. 안면매선은 얼굴 균형을 보고 시술 부위와 방향, 실의 개수를 정합니다.',
+    links: [
+      { href: '/skin-care/', t: '피부미용' },
+      { href: '/facial-maeseon/', t: '안면매선' },
+      { href: '/treatments/maeseon/', t: '매선치료' },
+    ],
+    photo: null,
+    alt: null,
+  },
 ];
 
 // SECTION 07 — 공간. 한 장은 크게, 나머지는 비율을 달리합니다.
@@ -174,7 +232,7 @@ const spanText =
 
   {/* ══ SECTION 01-2 · 증상으로 찾기 ════════════════════ */}
   <nav class="symptoms" aria-label="증상으로 진료 찾기">
-    <p class="symptoms-label">어떤 점이 불편하신가요?</p>
+    <p class="symptoms-label">어디가 불편하세요?</p>
     <ul>
       {symptoms.map((x) => (
         <li><a href={x.href}>{x.t}</a></li>
@@ -200,19 +258,17 @@ const spanText =
   <section class="care wide-out">
     <p class="sec-label">Signature Care</p>
     <h2 class="sec-h">어떤 진료를 찾으시나요?</h2>
-    {care.map((c, i) => (
-      <article class={`care-row${c.photo ? (i % 2 ? ' flip' : '') : ' no-photo'}`}>
-        {c.photo && (
-          <div class="care-media">
-            <img
-              src={c.photo}
-              alt={c.alt}
-              width={imgSize(c.photo)?.width ?? c.w}
-              height={imgSize(c.photo)?.height ?? c.h}
-              loading="lazy"
-            />
-          </div>
-        )}
+    {care.filter((c) => c.photo).map((c, i) => (
+      <article class={`care-row${i % 2 ? ' flip' : ''}`}>
+        <div class="care-media">
+          <img
+            src={c.photo}
+            alt={c.alt}
+            width={imgSize(c.photo!)?.width ?? c.w}
+            height={imgSize(c.photo!)?.height ?? c.h}
+            loading="lazy"
+          />
+        </div>
         <div class="care-text">
           <p class="care-no">{c.no}</p>
           <h3>{c.t}</h3>
@@ -225,12 +281,23 @@ const spanText =
         </div>
       </article>
     ))}
+    {/* 사진이 없는 진료는 카드 격자로. 사진이 생기면 위의 큰 줄로 올라갑니다 */}
+    <ul class="care-cards">
+      {care.filter((c) => !c.photo).map((c) => (
+        <li class="care-card">
+          <p class="care-no">{c.no}</p>
+          <h3><a href={c.links[0].href}>{c.t}</a></h3>
+          <p>{c.body}</p>
+          <ul class="care-links">
+            {c.links.map((l) => (
+              <li><a href={l.href}>{l.t}</a></li>
+            ))}
+          </ul>
+        </li>
+      ))}
+    </ul>
     <p class="care-rest">
-      교통사고 한방치료, 피부미용, 안면매선도 진료합니다.{' '}
-      <a href="/car-accident/">교통사고</a> ·{' '}
-      <a href="/skin-care/">피부미용</a> ·{' '}
-      <a href="/treatments/maeseon/">매선치료</a> ·{' '}
-      <a href="/treatments/clinics/">맞춤 클리닉</a>
+      수험생·갱년기·다이어트·소아를 위한 <a href="/treatments/clinics/">맞춤 클리닉</a>도 있습니다.{' '}
       <a class="more" href="/treatments/">전체 진료 보기</a>
     </p>
   </section>
@@ -332,6 +399,11 @@ const spanText =
         <li><a href="/chuppyak/">첩약 건강보험</a> — 맞춤 한약의 보험 적용</li>
         <li><a href="/student-care/herbal-medicine/">수험생 보약</a></li>
       </ul>
+      <p class="herbal-checks">
+        <span>1분 체크</span>
+        <a href="/gongjindan/#check-parents-tonic">부모님 공진단 · 보약 상담 체크 →</a>
+        <a href="/rhinitis/#check-rhinitis-focus">아이 · 수험생 비염 · 집중력 체크 →</a>
+      </p>
     </div>
     {brewPhoto && (
       <figure class="herbal-media">
@@ -416,17 +488,53 @@ const spanText =
           <a href="/chuppyak/">원내 조제탕전실 안내</a>
         </p>
       </div>
-      {windowPhoto && (
-        <figure class="disp-media">
-          <img
-            src={windowPhoto}
-            alt="시호한의원 조제탕전실 명패와 안을 볼 수 있는 창"
-            width={imgSize(windowPhoto)?.width}
-            height={imgSize(windowPhoto)?.height}
-            loading="lazy"
-          />
-        </figure>
+      {(windowPhoto || dispensaryExtra.length > 0) && (
+        <div class="disp-side">
+        {windowPhoto && (
+          <figure class="disp-media">
+            <img
+              src={windowPhoto}
+              alt="시호한의원 조제탕전실 명패와 안을 볼 수 있는 창"
+              width={imgSize(windowPhoto)?.width}
+              height={imgSize(windowPhoto)?.height}
+              loading="lazy"
+            />
+          </figure>
+        )}
+        {dispensaryExtra.length > 0 && (
+          <div class="disp-extra">
+            {dispensaryExtra.map((src) => (
+              <img
+                src={src}
+                alt="시호한의원 원내 조제탕전실에서 한약을 조제하는 과정"
+                width={imgSize(src)?.width}
+                height={imgSize(src)?.height}
+                loading="lazy"
+                decoding="async"
+              />
+            ))}
+          </div>
+        )}
+        </div>
       )}
+    </section>
+  )}
+
+  {/* ══ SECTION 08-2 · SIHO COLUMN ══════════════════════ */}
+  {homeColumns.length > 0 && (
+    <section class="home-col wide-out">
+      <p class="sec-label">Siho Column</p>
+      <h2 class="sec-h">시호한의원 건강칼럼에는 어떤 글이 있나요?</h2>
+      <p class="home-col-lead">
+        진료실에서 자주 듣는 질문과, 그때 무엇을 확인하는지를 원장이 직접
+        씁니다.
+      </p>
+      <ul class="home-col-grid">
+        {homeColumns.map((c) => (
+          <li><ColumnCard entry={c} h="h3" /></li>
+        ))}
+      </ul>
+      <p class="more"><a href="/columns/">전체 칼럼 보기 →</a></p>
     </section>
   )}
 
@@ -468,6 +576,21 @@ const spanText =
       </div>
     </div>
 
+    {homeFaq.length > 0 && (
+      <div class="home-faq">
+        <h3>처음 오시는 분이 자주 묻는 질문</h3>
+        <div class="home-faq-list">
+          {homeFaq.map(({ id, q, Content }) => (
+            <details>
+              <summary>{q}</summary>
+              <div class="home-faq-a"><Content /></div>
+            </details>
+          ))}
+        </div>
+        <p class="more"><a href="/faq/">자주 묻는 질문 전체 보기 →</a></p>
+      </div>
+    )}
+
     <VisitMap level="h3" more wide />
 
     <ul class="plain treat-list">
@@ -491,6 +614,11 @@ const spanText =
     .wide-out {
       margin-inline: calc(50% - 50vw);
       padding-inline: max(var(--pad), calc(50vw - 38rem));
+    }
+    /* PC 에서는 오른쪽 세로 예약 바(QuickBar, 약 5.2rem)가 떠 있으므로
+       넓은 칸이 그 밑으로 들어가지 않게 양쪽을 6rem 이상 띄웁니다 */
+    @media (min-width: 62rem) {
+      .wide-out { padding-inline: max(6rem, calc(50vw - 38rem)); }
     }
     .sec-label {
       margin: 0 0 0.85rem;
@@ -617,6 +745,27 @@ const spanText =
     .care-links { margin: 0; padding: 0; list-style: none; font-family: var(--sans); }
     .care-links li { display: inline; font-size: 0.95rem; }
     .care-links li + li::before { content: ' · '; color: var(--line); }
+    .care-cards {
+      list-style: none; margin: 0 0 2.5rem; padding: 0;
+      display: grid; grid-template-columns: 1fr; gap: 1rem;
+    }
+    @media (min-width: 40rem) { .care-cards { grid-template-columns: 1fr 1fr; } }
+    @media (min-width: 62rem) { .care-cards { grid-template-columns: repeat(3, 1fr); } }
+    .care-card {
+      display: flex; flex-direction: column;
+      padding: 1.4rem 1.4rem 1.5rem;
+      background: var(--surface);
+      border: 1px solid var(--line-soft);
+      border-top: 2px solid var(--accent);
+      border-radius: 4px;
+    }
+    .care-card h3 {
+      font-size: clamp(1.2rem, 2.4vw, 1.4rem); font-weight: 600;
+      margin: 0 0 0.7rem; letter-spacing: -0.02em;
+    }
+    .care-card h3 a { text-decoration: none; color: var(--ink); }
+    .care-card h3 a:hover { color: var(--accent); }
+    .care-card > p:not(.care-no) { color: var(--ink-soft); line-height: 1.9; margin: 0 0 1rem; font-size: 0.96rem; flex: 1; }
     .care-rest {
       max-width: var(--read); margin: 0;
       font-size: 0.95rem; line-height: 1.95; color: var(--ink-soft);
@@ -685,6 +834,13 @@ const spanText =
       font-size: 0.96rem; color: var(--ink-soft);
     }
     .herbal-media img { width: 100%; height: auto; display: block; aspect-ratio: 3 / 4; object-fit: cover; }
+    .herbal-checks {
+      display: flex; flex-direction: column; gap: 0.45rem;
+      margin: 1.4rem 0 0; padding: 1rem 1.1rem;
+      background: var(--surface); border: 1px solid var(--line-soft); border-left: 3px solid var(--olive);
+      font-family: var(--sans); font-size: 0.95rem;
+    }
+    .herbal-checks span { font-size: 0.78rem; font-weight: 700; letter-spacing: 0.08em; color: var(--olive); }
 
     /* ── 07 SIHO SPACE — 크기를 달리합니다 ──────────────── */
     .space { margin-block: 0 5.5rem; }
@@ -738,7 +894,41 @@ const spanText =
     .disp-media img { width: 100%; height: auto; display: block; aspect-ratio: 3 / 2; object-fit: cover; margin-top: 2.5rem; }
 
     /* ── 09 VISIT SIHO ──────────────────────────────────── */
+    /* ── 08-2 건강칼럼 ───────────────────────────────────── */
+    .home-col { margin-block: 0 5.5rem; }
+    .home-col-lead { max-width: var(--read); color: var(--ink-soft); line-height: 1.95; margin: 0 0 2rem; }
+    .home-col-grid {
+      list-style: none; margin: 0 0 1.5rem; padding: 0;
+      display: grid; grid-template-columns: 1fr; gap: 0;
+    }
+    .home-col-grid li { padding: 1rem 0; border-bottom: 1px solid var(--line-soft); }
+    @media (min-width: 34rem) {
+      .home-col-grid { grid-template-columns: 1fr 1fr; gap: 2rem 1.4rem; }
+      .home-col-grid li { padding: 0; border: 0; }
+    }
+    @media (min-width: 62rem) {
+      .home-col-grid { grid-template-columns: repeat(4, 1fr); }
+    }
+    .disp-extra { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; margin-top: 0.6rem; }
+    .disp-extra img { width: 100%; height: auto; display: block; aspect-ratio: 4 / 3; object-fit: cover; }
+
     .visit { margin-block: 0 3rem; }
+    .home-faq { margin: 0.5rem 0 3rem; }
+    .home-faq h3 { font-size: 1.15rem; margin: 0 0 0.9rem; }
+    .home-faq-list { border-top: 1px solid var(--line); }
+    .home-faq details { border-bottom: 1px solid var(--line); }
+    .home-faq summary {
+      display: flex; justify-content: space-between; align-items: baseline; gap: 1rem;
+      padding: 1rem 0.15rem; font-weight: 600; cursor: pointer; list-style: none;
+    }
+    .home-faq summary::-webkit-details-marker { display: none; }
+    .home-faq summary::after { content: '+'; flex: none; color: var(--accent); font-weight: 400; font-size: 1.2rem; line-height: 1; }
+    .home-faq details[open] summary::after { content: '−'; }
+    .home-faq summary:hover { color: var(--accent); }
+    .home-faq-a { padding: 0 0.15rem 1.1rem; color: var(--ink-soft); font-size: 0.96rem; line-height: 1.9; }
+    .home-faq-a :global(p) { margin: 0 0 0.7rem; }
+    .home-faq-a :global(p:last-child) { margin-bottom: 0; }
+    .home-faq-a :global(strong) { color: var(--ink); }
     .visit-grid { display: grid; gap: 2.5rem; }
     .visit h3 { font-size: 1.15rem; font-weight: 600; margin: 0 0 1rem; }
     .hours-plain { list-style: none; margin: 0 0 1rem; padding: 0; font-family: var(--sans); }

@@ -144,9 +144,10 @@ const faqLd = [
     })),
   },
 ];
+import ConsultButtons from '../components/ConsultButtons.astro';
 ---
 
-<Base title={title} description={description} jsonLd={faqLd}>
+<Base treatmentPage title={title} description={description} jsonLd={faqLd}>
   <section class="hero">
     <p class="eyebrow">한약 · 보험한약</p>
     <h1>동탄 보험한약, 건강보험으로 처방받는 한약입니다</h1>
@@ -281,11 +282,6 @@ const faqLd = [
       있습니다. 지금 증상에 보험한약이 맞는지, 맞춤 한약이 필요한지는 진찰 후
       말씀드립니다. {clinic.firstVisitNote} {clinic.nightNote}
     </p>
-    <p class="cta-row">
-      <a class="cta" href={clinic.links.naverBooking}>한약 상담하기</a>
-    </p>
-    <p class="cta-sub">
-      전화 <a href={`tel:${clinic.phone}`}>{clinic.phone}</a> · <a href={clinic.links.kakaoChannel}>카카오톡 문의</a>
-    </p>
+    <ConsultButtons label="한약 상담하기" />
   </section>
 </Base>

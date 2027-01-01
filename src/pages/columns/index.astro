@@ -3,6 +3,8 @@ import Base from '../../layouts/Base.astro';
 import { clinic } from '../../data/clinic';
 import { getCollection } from 'astro:content';
 import ColumnCard from '../../components/ColumnCard.astro';
+import { COLUMN_TOPICS, topicOf } from '../../lib/column-topics';
+import ConsultButtons from '../../components/ConsultButtons.astro';
 
 // 건강칼럼 목록. src/content/columns/*.md 를 추가하면 여기에 자동으로
 // 들어가고 sitemap 에도 포함됩니다. 최신 글이 위로 옵니다.
@@ -18,11 +20,11 @@ const description =
 const columns = (await getCollection('columns')).sort(
   (a, b) => b.data.date.getTime() - a.data.date.getTime(),
 );
-// 분류 버튼 — '수험생 · 두통' 의 앞부분(수험생)으로 묶습니다. 글이 많은
-// 묶음이 앞에 옵니다. 스크립트가 꺼져 있으면 버튼 없이 전체 글이 보입니다.
-const groupOf = (c: (typeof columns)[number]) => c.data.category.split('·')[0].trim();
-const groups = [...columns.reduce((m, c) => m.set(groupOf(c), (m.get(groupOf(c)) ?? 0) + 1), new Map<string, number>())]
-  .sort((a, b) => b[1] - a[1]);
+// 분류 버튼 — 묶음표는 src/lib/column-topics.ts. 글이 있는 묶음만 버튼이
+// 나옵니다(표 순서대로). 스크립트가 꺼져 있으면 버튼 없이 전체 글이 보입니다.
+const groupOf = (c: (typeof columns)[number]) => topicOf(c.data.category);
+const groups = COLUMN_TOPICS.map((t) => [t, columns.filter((c) => groupOf(c) === t.key).length] as const)
+  .filter(([, n]) => n > 0);
 ---
 
 <Base title={title} description={description}>
@@ -40,8 +42,8 @@ const groups = [...columns.reduce((m, c) => m.set(groupOf(c), (m.get(groupOf(c))
       {groups.length > 1 && (
         <div class="col-filter" role="group" aria-label="분류별로 보기" hidden>
           <button type="button" aria-pressed="true" data-g="">전체 <span>{columns.length}</span></button>
-          {groups.map(([g, n]) => (
-            <button type="button" aria-pressed="false" data-g={g}>{g} <span>{n}</span></button>
+          {groups.map(([t, n]) => (
+            <button type="button" aria-pressed="false" data-g={t.key} data-label={t.label}>{t.label} <span>{n}</span></button>
           ))}
         </div>
       )}
@@ -63,10 +65,7 @@ const groups = [...columns.reduce((m, c) => m.set(groupOf(c), (m.get(groupOf(c))
     상태에 해당하는지는 진찰로 확인해야 합니다.{' '}
     {clinic.firstVisitNote} {clinic.nightNote}
   </p>
-  <p class="cta-row">
-    <a class="cta" href={clinic.links.naverBooking}>네이버 예약</a>
-    <a class="cta ghost" href={`tel:${clinic.phone}`}>전화 {clinic.phone}</a>
-  </p>
+  <ConsultButtons />
 
   <script>
     // 분류 버튼. 고른 묶음만 남기고, 고른 묶음의 가장 최근 글이 맨 위 큰
@@ -93,7 +92,7 @@ const groups = [...columns.reduce((m, c) => m.set(groupOf(c), (m.get(groupOf(c))
           li.hidden = !on;
           if (on) n++;
         }
-        if (count) count.innerHTML = `${g || '전체'} 글 <b>${n}</b>편`;
+        if (count) count.innerHTML = `${btn.dataset.label || '전체'} 글 <b>${n}</b>편`;
       });
     }
   </script>

@@ -128,9 +128,10 @@ const faqLd = [
     })),
   },
 ];
+import ConsultButtons from '../../components/ConsultButtons.astro';
 ---
 
-<Base title={title} description={description} jsonLd={faqLd}>
+<Base treatmentPage title={title} description={description} jsonLd={faqLd}>
   <section class="hero">
     <p class="eyebrow">수험생 클리닉 · 한약</p>
     <h1>동탄 수험생 보약, 어떤 한약을 언제 먹이면 좋을까요?</h1>
@@ -334,12 +335,7 @@ const faqLd = [
       말씀드립니다. {clinic.firstVisitNote} 수요일은 {clinic.wednesdayClose}까지 야간진료를
       운영하여 학원 일정 뒤에도 내원하실 수 있습니다.
     </p>
-    <p class="cta-row">
-      <a class="cta" href={clinic.links.naverBooking}>수험생 한약 상담하기</a>
-    </p>
-    <p class="cta-sub">
-      전화 <a href={`tel:${clinic.phone}`}>{clinic.phone}</a> · <a href={clinic.links.kakaoChannel}>카카오톡 문의</a>
-    </p>
+    <ConsultButtons label="수험생 한약 상담하기" />
   </section>
 
   <style>

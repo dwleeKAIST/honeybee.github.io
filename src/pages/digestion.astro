@@ -171,9 +171,10 @@ const faqLd = [
     })),
   },
 ];
+import ConsultButtons from '../components/ConsultButtons.astro';
 ---
 
-<Base title={title} description={description} jsonLd={faqLd}>
+<Base treatmentPage title={title} description={description} jsonLd={faqLd}>
   <section class="hero">
     <p class="eyebrow">속편안 클리닉</p>
     <h1>동탄 기능성 소화불량 진료 — 내시경에서 이상이 없다는데 속이 계속 불편하신가요?</h1>
@@ -452,12 +453,7 @@ const faqLd = [
       시호한의원은 {clinic.address.body}에 있습니다.{' '}
       {clinic.firstVisitNote} 검사 결과가 있으시면 가져와 주세요.
     </p>
-    <p class="cta-row">
-      <a class="cta" href={clinic.links.naverBooking}>소화 상담하기</a>
-    </p>
-    <p class="cta-sub">
-      전화 <a href={`tel:${clinic.phone}`}>{clinic.phone}</a> · <a href={clinic.links.kakaoChannel}>카카오톡 문의</a>
-    </p>
+    <ConsultButtons label="소화 상담하기" />
   </section>
 
 </Base>
