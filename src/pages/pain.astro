@@ -184,9 +184,12 @@ const faqLd = [
     })),
   },
 ];
+import ConsultButtons from '../components/ConsultButtons.astro';
+import EquipmentTable from '../components/EquipmentTable.astro';
+import { painEquipment } from '../data/equipment';
 ---
 
-<Base title={title} description={description} jsonLd={faqLd}>
+<Base treatmentPage title={title} description={description} jsonLd={faqLd}>
   <section class="hero">
     <p class="eyebrow">관절 · 근육 통증</p>
     <h1>동탄 목동 통증 진료 — 어디가 어떤 상태인지 보고 시작합니다</h1>
@@ -339,6 +342,12 @@ const faqLd = [
     </p>
   </section>
 
+  {/* 원내 장비 — 데이터는 src/data/equipment.ts */}
+  <section class="sec" id="equipment">
+    <h2>통증 진료에 어떤 장비를 사용하나요?</h2>
+    <EquipmentTable items={painEquipment} caption="통증 진료 원내 장비" />
+  </section>
+
   <section class="sec band">
     <h2>진료는 어떤 순서로 진행되나요?</h2>
     <ol class="steps">
@@ -386,13 +395,7 @@ const faqLd = [
       {clinic.firstVisitNotePain} 수요일은 {clinic.wednesdayClose}까지 야간진료를 운영하여 퇴근
       후에도 내원하실 수 있습니다.
     </p>
-    <p class="cta-row">
-      <a class="cta" href={clinic.links.naverBooking}>네이버 예약</a>
-      <a class="cta ghost" href={`tel:${clinic.phone}`}>전화 {clinic.phone}</a>
-    </p>
-    <p class="cta-sub">
-      <a href={clinic.links.kakaoChannel}>카카오톡 문의</a> · <a href="/contact/">오시는 길</a>
-    </p>
+    <ConsultButtons />
   </section>
 
   <style>

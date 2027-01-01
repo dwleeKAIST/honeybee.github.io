@@ -12,6 +12,13 @@ Astro 기반 정적 사이트. Cloudflare Workers(정적 자산)에 연결되어
 - **새 페이지**: `src/pages/*.astro`, 레이아웃은 `src/layouts/Base.astro` 사용
 - **폰트 변경**: `src/layouts/Base.astro` 의 `--sans`(본문)와 `--head`(제목) 두 변수. 지금은 둘 다 Noto Sans KR(SIL OFL, 무료)이며 Google Fonts 에서 `wght@400..800` 가변 폰트 한 벌로 받습니다. 굵기를 `400;500;700` 처럼 나열해 받으면 내려받는 파일이 다섯 배가 되니 범위(`..`) 표기를 유지하세요
 - **탕전 실적 띠에 한약 종류 추가**: `src/data/decoction-labels.json` — 포탈의 분류를 공개 이름으로 바꾸는 표. 등록된 것만 표시되고 나머지는 버립니다. 자세한 내용은 README 참고
+- **휴진일·공휴일 (실시간 진료 상태)**: `src/data/clinic.ts` 의 `closedDates`(휴진하는 날)와 `publicHolidays`(공휴일). 매년 12월에 다음 해 공휴일을 추가하세요. 표시는 `src/components/OpenStatus.astro`
+- **원내 장비표**: `src/data/equipment.ts` → `/skin-care/#equipment`, `/pain/#equipment`. 제조사·제조국·인허가는 확인된 값만 적으세요. 한 줄이라도 채우면 그 열이 표에 나타납니다
+- **자가 체크 문항**: `src/data/self-checks.ts` (`/gongjindan/`, `/rhinitis/` 하단). 결과는 진단이 아니라 '상담 때 확인할 내용'입니다. 점수·판정·처방 권유는 넣지 마세요
+- **건강칼럼 분류 버튼**: `src/lib/column-topics.ts` 의 묶음표. 새 분류로 글을 쓰면 `category` 앞부분을 `match` 에 추가하세요. 글이 없는 묶음은 버튼이 나오지 않습니다
+- **진료 페이지 아래 「함께 읽으면 좋은 글」**: 칼럼 frontmatter 의 `related` 에 그 페이지 주소를 적으면 자동으로 붙습니다(최신 3편). 진료 페이지는 `<Base treatmentPage>` 로 표시하며, 이때 「시호한의원의 진료 기준」(`src/components/CareStandard.astro`)과 공통 의료 안내(`clinic.medicalNotice`)도 함께 붙습니다
+- **홈 '처음 오시는 분' FAQ 네 개**: `src/pages/index.astro` 의 `HOME_FAQ` 배열(FAQ 파일 이름). 답은 `src/content/faq/*.md` 를 고치세요
+- **홈 탕전 사진 자리**: `public/images/home-dispensary-1.webp`, `home-dispensary-2.webp` 를 넣으면 조제 현황 옆에 뜨고, 없으면 자리 자체가 사라집니다. 환자가 보이지 않는 원내 사진만 쓰세요
 - **`src/data/decoctions.json` 은 사람이 고치지 마세요** — 매일 아침 워크플로가 씁니다
 
 ## 콘텐츠 작성 규칙 (GEO)

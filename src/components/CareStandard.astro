@@ -1,0 +1,62 @@
+---
+// 진료 페이지 아래 공통 블록 「시호한의원의 진료 기준」.
+// 의료진 페이지(src/pages/doctors.astro)와 홈에 이미 적힌 사실만 옮깁니다.
+// 이력이 바뀌면 doctors.astro 와 이곳을 함께 고치세요.
+// ⚠ 효과·결과를 약속하는 말은 넣지 않습니다(의료법 제56조).
+import { clinic } from '../data/clinic';
+---
+
+<section class="sec cs" aria-labelledby="cs-h">
+  <h2 id="cs-h">시호한의원은 어떤 기준으로 진료하나요?</h2>
+  <ul class="cs-list">
+    <li>
+      <b>한방내과 전문의 진료</b>
+      <span>김은미 대표원장은 보건복지부 인증 한방내과 전문의입니다.</span>
+    </li>
+    <li>
+      <b>근골격계 초음파 · 추나</b>
+      <span>박종규 진료원장은 미국근골격계초음파사(RMSK)이며 척추신경추나의학회 정회원입니다.</span>
+    </li>
+    <li>
+      <b>원내 조제탕전실</b>
+      <span>맞춤 한약은 원내 조제탕전실에서 한의사가 직접 조제합니다.</span>
+    </li>
+  </ul>
+  <p class="cs-more"><a href="/doctors/">의료진 소개 보기 →</a></p>
+  <p class="cs-notice">{clinic.medicalNotice}</p>
+</section>
+
+<style>
+  .cs-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0.7rem;
+  }
+  @media (min-width: 46rem) {
+    .cs-list { grid-template-columns: repeat(3, 1fr); gap: 1rem; }
+  }
+  .cs-list li {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    padding: 1rem 1.1rem;
+    background: var(--surface);
+    border: 1px solid var(--line-soft);
+    border-top: 2px solid var(--olive);
+    border-radius: 4px;
+    font-family: var(--sans);
+  }
+  .cs-list b { font-size: 0.98rem; }
+  .cs-list span { font-size: 0.9rem; line-height: 1.7; color: var(--ink-soft); }
+  .cs-more { margin: 1rem 0 0; font-size: 0.95rem; }
+  .cs-notice {
+    margin: 1.25rem 0 0;
+    padding-top: 0.9rem;
+    border-top: 1px solid var(--line-soft);
+    font-size: 0.86rem;
+    color: var(--ink-soft);
+    line-height: 1.8;
+  }
+</style>

@@ -1,0 +1,101 @@
+---
+// 원내 장비표. 데이터는 src/data/equipment.ts.
+// 제조사·국가·인허가 열은 한 줄이라도 값이 있을 때만 나타납니다. 확인되지
+// 않은 칸을 'TODO' 로 화면에 내보내지 않기 위한 장치입니다.
+import type { Equipment } from '../data/equipment';
+
+interface Props {
+  items: Equipment[];
+  caption: string;
+}
+const { items, caption } = Astro.props;
+
+const optional = [
+  { key: 'maker', label: '제조사' },
+  { key: 'country', label: '제조국' },
+  { key: 'approval', label: '인허가 · 분류' },
+] as const;
+const cols = optional.filter((c) => items.some((it) => it[c.key]));
+---
+
+<div class="eq-wrap">
+  <table class="eq">
+    <caption>{caption}</caption>
+    <thead>
+      <tr>
+        <th scope="col">장비</th>
+        {cols.map((c) => <th scope="col">{c.label}</th>)}
+        <th scope="col">원내 활용</th>
+      </tr>
+    </thead>
+    <tbody>
+      {items.map((it) => (
+        <tr>
+          <th scope="row">
+            <span class="eq-name">{it.name}</span>
+            <span class="eq-kind">{it.kind}</span>
+          </th>
+          {cols.map((c) => <td class="eq-meta" data-label={c.label}>{it[c.key] ?? '—'}</td>)}
+          <td class="eq-use">
+            {it.use}
+            {it.href && <> <a href={it.href}>안내</a></>}
+          </td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+</div>
+
+<style>
+  .eq-wrap { margin: 1.25rem 0 0.5rem; max-width: 52rem; }
+  .eq {
+    width: 100%;
+    border-collapse: collapse;
+    font-family: var(--sans);
+    font-size: 0.93rem;
+    background: var(--surface);
+    border: 1px solid var(--line-soft);
+  }
+  .eq caption {
+    caption-side: top;
+    text-align: left;
+    padding: 0 0 0.6rem;
+    font-size: 0.88rem;
+    color: var(--ink-soft);
+  }
+  .eq thead th {
+    text-align: left;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--ink-soft);
+    padding: 0.7rem 0.9rem;
+    background: var(--sunk);
+    border-bottom: 1px solid var(--line);
+  }
+  .eq tbody th, .eq td {
+    text-align: left;
+    vertical-align: top;
+    padding: 0.85rem 0.9rem;
+    border-bottom: 1px solid var(--line-soft);
+    line-height: 1.7;
+  }
+  .eq tbody tr:last-child > * { border-bottom: 0; }
+  .eq tbody th { width: 34%; font-weight: 600; }
+  .eq-name { display: block; color: var(--ink); }
+  .eq-kind { display: block; font-size: 0.82rem; font-weight: 400; color: var(--ink-soft); }
+  .eq-use { color: var(--ink-soft); }
+  .eq-use a { white-space: nowrap; font-size: 0.86rem; }
+  /* 좁은 화면 — 한 장비를 한 칸으로 쌓습니다 */
+  @media (max-width: 33.99rem) {
+    .eq thead { display: none; }
+    .eq, .eq tbody, .eq tr, .eq tbody th, .eq td { display: block; width: auto; }
+    .eq tr { padding: 0.85rem 0.95rem; border-bottom: 1px solid var(--line-soft); }
+    .eq tbody tr:last-child { border-bottom: 0; }
+    .eq tbody th, .eq td { padding: 0; border: 0; }
+    .eq td { margin-top: 0.35rem; }
+    .eq-meta::before { content: attr(data-label) ' · '; color: var(--ink-soft); }
+    .eq caption { display: block; padding: 0 0 0.6rem; background: var(--paper); }
+    .eq { border: 0; background: transparent; }
+    .eq tbody { background: var(--surface); border: 1px solid var(--line-soft); }
+  }
+</style>

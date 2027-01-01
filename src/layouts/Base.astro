@@ -1,6 +1,8 @@
 ---
 import { clinic } from '../data/clinic';
 import DecoctionTicker from '../components/DecoctionTicker.astro';
+import CareStandard from '../components/CareStandard.astro';
+import RelatedColumns from '../components/RelatedColumns.astro';
 import QuickBar from '../components/QuickBar.astro';
 import { img } from '../lib/img';
 
@@ -19,8 +21,13 @@ interface Props {
   noindex?: boolean;
   /** 모바일 아래 예약 띠. 자기 띠가 따로 있는 페이지(공진단)만 false */
   mobileBar?: boolean;
+  /**
+   * 진료 페이지 표시. true 면 본문 끝에 「시호한의원의 진료 기준」과
+   * 「함께 읽으면 좋은 글」(관련 칼럼)을 붙입니다.
+   */
+  treatmentPage?: boolean;
 }
-const { title, description, jsonLd = [], noindex = false, mobileBar = true } = Astro.props;
+const { title, description, jsonLd = [], noindex = false, mobileBar = true, treatmentPage = false } = Astro.props;
 
 const clinicLd = {
   '@context': 'https://schema.org',
@@ -122,6 +129,7 @@ const nav = [
   { href: '/rhinitis/', label: '비염' },
   { href: '/student-care/', label: '수험생' },
   { href: '/skin-care/', label: '피부미용' },
+  { href: '/columns/', label: '건강칼럼' },
   { href: '/doctors/', label: '의료진' },
   { href: '/contact/', label: '오시는 길' },
 ];
@@ -223,6 +231,12 @@ const isCurrent = (href: string) =>
 
     <main id="main">
       <slot />
+      {treatmentPage && (
+        <>
+          <CareStandard />
+          <RelatedColumns />
+        </>
+      )}
     </main>
 
     <DecoctionTicker />

@@ -1,0 +1,153 @@
+---
+// 브라우저 안에서만 동작하는 자가 체크. 답은 저장하지도 보내지도 않습니다.
+// 문항은 src/data/self-checks.ts. 결과는 진단이 아니라 '상담 때 말씀해
+// 주시면 좋은 내용' 목록입니다. 아래 안내 문구는 원장님 지시 문안 그대로라
+// 고치지 마세요.
+import { clinic } from '../data/clinic';
+import type { SelfCheckData } from '../data/self-checks';
+
+interface Props {
+  data: SelfCheckData;
+}
+const { data } = Astro.props;
+const NOTICE =
+  '이 결과는 의학적 진단이 아니며, 정확한 처방과 복용 가능 여부는 진찰 및 복용약 확인 후 결정됩니다.';
+---
+
+<section class="sec sc" id={`check-${data.id}`} data-selfcheck aria-labelledby={`sc-h-${data.id}`}>
+  <p class="sc-eyebrow">1분 체크</p>
+  <h2 id={`sc-h-${data.id}`}>{data.title}</h2>
+  <p class="sc-lead">{data.lead}</p>
+  <form class="sc-form" onsubmit="return false">
+    <fieldset>
+      <legend class="sr-only">{data.title} 문항</legend>
+      {data.items.map((it, i) => (
+        <label class="sc-item">
+          <input type="checkbox" name="q" value={String(i)} data-note={it.note} data-flag={it.flag ? '1' : undefined} />
+          <span>{it.q}</span>
+        </label>
+      ))}
+    </fieldset>
+    <p class="sc-actions">
+      <button type="button" class="cta" data-sc-go>결과 보기</button>
+      <button type="button" class="sc-reset" data-sc-reset>다시 하기</button>
+    </p>
+  </form>
+
+  <div class="sc-result" data-sc-result hidden aria-live="polite">
+    <p class="sc-r-h" data-sc-head></p>
+    <ul class="sc-r-list" data-sc-list></ul>
+    <p class="sc-notice">{NOTICE}</p>
+    <p class="sc-r-cta">
+      <a class="cta" href={clinic.links.naverBooking}>맞춤 상담 예약 · 네이버</a>
+      <a class="cta ghost" href={clinic.links.kakaoChannel}>맞춤 상담 예약 · 카카오톡</a>
+    </p>
+  </div>
+  <noscript><p class="sc-notice">{NOTICE}</p></noscript>
+</section>
+
+<script>
+  for (const root of document.querySelectorAll<HTMLElement>('[data-selfcheck]')) {
+    const boxes = [...root.querySelectorAll<HTMLInputElement>('input[type=checkbox]')];
+    const result = root.querySelector<HTMLElement>('[data-sc-result]')!;
+    const head = root.querySelector<HTMLElement>('[data-sc-head]')!;
+    const list = root.querySelector<HTMLElement>('[data-sc-list]')!;
+    const show = () => {
+      const on = boxes.filter((b) => b.checked);
+      list.replaceChildren();
+      if (on.length === 0) {
+        head.textContent = '고른 항목이 없습니다. 불편한 점이 있으시면 진료 때 편하게 말씀해 주세요.';
+      } else {
+        head.textContent = `고른 ${on.length}개 항목 — 상담 때 이런 내용을 함께 확인합니다.`;
+        // 꼭 말씀해 주셔야 하는 항목을 먼저
+        const ordered = [...on.filter((b) => b.dataset.flag), ...on.filter((b) => !b.dataset.flag)];
+        for (const b of ordered) {
+          const li = document.createElement('li');
+          if (b.dataset.flag) li.className = 'is-flag';
+          const q = document.createElement('b');
+          q.textContent = b.parentElement?.querySelector('span')?.textContent ?? '';
+          const n = document.createElement('span');
+          n.textContent = b.dataset.note ?? '';
+          li.append(q, n);
+          list.append(li);
+        }
+      }
+      result.hidden = false;
+      result.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    };
+    root.querySelector('[data-sc-go]')?.addEventListener('click', show);
+    root.querySelector('[data-sc-reset]')?.addEventListener('click', () => {
+      boxes.forEach((b) => (b.checked = false));
+      result.hidden = true;
+    });
+  }
+</script>
+
+<style>
+  .sc {
+    padding: 1.6rem 1.3rem 1.4rem;
+    background: var(--surface);
+    border: 1px solid var(--line-soft);
+    border-top: 3px solid var(--olive);
+    border-radius: 4px;
+  }
+  .sc-eyebrow {
+    margin: 0 0 0.35rem;
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: var(--olive);
+  }
+  .sc h2 { margin-top: 0; }
+  .sc-lead { color: var(--ink-soft); margin: 0 0 1rem; }
+  .sc fieldset { border: 0; margin: 0; padding: 0; display: grid; gap: 0.5rem; }
+  .sc-item {
+    display: flex;
+    gap: 0.7rem;
+    align-items: flex-start;
+    padding: 0.75rem 0.85rem;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    background: var(--paper);
+    cursor: pointer;
+    line-height: 1.6;
+    font-family: var(--sans);
+  }
+  .sc-item:has(input:checked) { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 7%, var(--surface)); }
+  .sc-item input { margin-top: 0.3rem; width: 1.05rem; height: 1.05rem; accent-color: var(--accent); flex: none; }
+  .sc-actions { display: flex; gap: 0.8rem; align-items: center; margin: 1.1rem 0 0; }
+  .sc-actions .cta { border: 0; cursor: pointer; font: inherit; font-weight: 600; }
+  .sc-reset {
+    background: none; border: 0; padding: 0.4rem; cursor: pointer;
+    font: inherit; font-size: 0.9rem; color: var(--ink-soft); text-decoration: underline;
+  }
+  .sc-result {
+    margin-top: 1.3rem;
+    padding: 1.2rem 1.1rem;
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 4px;
+  }
+  .sc-r-h { margin: 0 0 0.8rem; font-weight: 600; }
+  .sc-r-list { list-style: none; margin: 0 0 1rem; padding: 0; display: grid; gap: 0.6rem; }
+  /* 목록은 스크립트가 만들어 범위 지정 스타일이 닿지 않으므로 :global */
+  .sc-r-list :global(li) { display: flex; flex-direction: column; gap: 0.15rem; padding-left: 0.8rem; border-left: 2px solid var(--line); font-family: var(--sans); }
+  .sc-r-list :global(li.is-flag) { border-left-color: var(--accent); }
+  .sc-r-list :global(b) { font-size: 0.93rem; }
+  .sc-r-list :global(span) { font-size: 0.9rem; color: var(--ink-soft); line-height: 1.7; }
+  .sc-notice {
+    margin: 0 0 1rem;
+    padding: 0.7rem 0.85rem;
+    background: var(--sunk);
+    border-radius: 3px;
+    font-size: 0.86rem;
+    line-height: 1.75;
+    color: var(--ink);
+  }
+  .sc-r-cta { display: flex; flex-wrap: wrap; gap: 0.6rem; margin: 0; }
+  .sc-r-cta .cta { text-align: center; }
+  @media (max-width: 33.99rem) {
+    .sc { padding: 1.3rem 1rem 1.1rem; }
+    .sc-r-cta .cta { flex: 1 1 100%; }
+  }
+</style>

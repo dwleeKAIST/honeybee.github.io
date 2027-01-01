@@ -75,6 +75,7 @@ const meanings = [
     d: '같은 소리를 다른 한자로 쓰면 뜻 지(志), 지킬 보(保)가 됩니다. 처음 마음을 지킨다는 뜻으로 읽었습니다.',
   },
 ];
+import ConsultButtons from '../components/ConsultButtons.astro';
 ---
 
 <Base title={title} description={description} jsonLd={faqLd}>
@@ -188,12 +189,6 @@ const meanings = [
       시호한의원은 {clinic.address.body}에
       있습니다. {clinic.firstVisitNote}
     </p>
-    <p class="cta-row">
-      <a class="cta" href={clinic.links.naverBooking}>네이버 예약</a>
-      <a class="cta ghost" href={`tel:${clinic.phone}`}>전화 {clinic.phone}</a>
-    </p>
-    <p class="cta-sub">
-      <a href={clinic.links.kakaoChannel}>카카오톡 문의</a> · <a href="/contact/">오시는 길</a>
-    </p>
+    <ConsultButtons />
   </section>
 </Base>

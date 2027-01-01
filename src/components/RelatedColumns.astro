@@ -1,0 +1,54 @@
+---
+// 진료 페이지 아래 '함께 읽으면 좋은 글'. 칼럼 frontmatter 의 related 에
+// 이 페이지 주소가 적힌 글을 최신순으로 세 편까지 보여 줍니다. 칼럼 쪽에서
+// 한 번 이어 두면 양쪽이 함께 연결됩니다.
+//
+// 맞는 글이 없으면 억지로 채우지 않고 '건강칼럼 전체 보기' 링크만 둡니다.
+import { getCollection } from 'astro:content';
+import ColumnCard from './ColumnCard.astro';
+
+interface Props {
+  /** 기본은 지금 페이지 주소 */
+  path?: string;
+}
+const path = Astro.props.path ?? Astro.url.pathname;
+const norm = (p: string) => (p.endsWith('/') ? p : `${p}/`);
+const picks = (await getCollection('columns'))
+  .filter((c) => c.data.related.some((r) => norm(r.href) === norm(path)))
+  .sort((a, b) => b.data.date.getTime() - a.data.date.getTime())
+  .slice(0, 3);
+---
+
+<section class="sec rc" aria-labelledby="rc-h">
+  <h2 id="rc-h">함께 읽으면 좋은 글이 있나요?</h2>
+  {picks.length > 0 ? (
+    <>
+      <ul class="rc-grid">
+        {picks.map((c) => (
+          <li><ColumnCard entry={c} variant="mini" h="h3" /></li>
+        ))}
+      </ul>
+      <p class="rc-more"><a href="/columns/">건강칼럼 전체 보기 →</a></p>
+    </>
+  ) : (
+    <p class="rc-more">
+      원장이 진료실에서 자주 듣는 질문을 정리한 글이 있습니다.{' '}
+      <a href="/columns/">건강칼럼 전체 보기 →</a>
+    </p>
+  )}
+</section>
+
+<style>
+  .rc-grid {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.6rem 1.1rem;
+  }
+  @media (min-width: 46rem) {
+    .rc-grid { grid-template-columns: repeat(3, 1fr); }
+  }
+  .rc-more { margin: 1.25rem 0 0; font-size: 0.95rem; }
+</style>

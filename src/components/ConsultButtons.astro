@@ -1,0 +1,50 @@
+---
+// 본문 끝 '상담과 예약' 버튼 세 개. 읽던 자리에서 바로 전화·카카오톡·
+// 네이버 예약으로 넘어가도록 진료 페이지와 칼럼 글 끝에 같은 모양으로
+// 둡니다. 화면 아래 고정 띠(QuickBar)와 같은 세 길입니다.
+import { clinic } from '../data/clinic';
+
+interface Props {
+  /** 예약 버튼 글자. 페이지마다 '통증 상담하기' 처럼 바꿔 씁니다 */
+  label?: string;
+  /** 맨 앞(색칠된) 버튼. 교통사고처럼 전화가 먼저인 페이지는 'tel' */
+  lead?: 'booking' | 'tel';
+}
+const { label = '네이버 예약', lead = 'booking' } = Astro.props;
+const booking = { href: clinic.links.naverBooking, t: label };
+const tel = { href: `tel:${clinic.phone}`, t: '전화 상담' };
+const first = lead === 'tel' ? tel : booking;
+const second = lead === 'tel' ? booking : tel;
+---
+
+<div class="consult">
+  <p class="consult-row">
+    <a class="cta" href={first.href}>{first.t}</a>
+    <a class="cta ghost" href={second.href}>{second.t}</a>
+    <a class="cta ghost" href={clinic.links.kakaoChannel}>카카오톡 문의</a>
+  </p>
+  <p class="cta-sub">
+    전화 <a href={`tel:${clinic.phone}`}>{clinic.phone}</a> ·{' '}
+    <a href="/contact/">오시는 길</a> · <a href="/faq/">자주 묻는 질문</a>
+  </p>
+</div>
+
+<style>
+  .consult { margin: 1.75rem 0 0.75rem; }
+  .consult-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    margin: 0 0 0.75rem;
+  }
+  .consult-row .cta { text-align: center; }
+  /* 좁은 화면 — 첫 버튼은 한 줄을 다 쓰고 나머지 둘은 반씩 */
+  @media (max-width: 33.99rem) {
+    .consult-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+    }
+    .consult-row .cta { padding-inline: 0.8rem; }
+    .consult-row .cta:first-child { grid-column: 1 / -1; }
+  }
+</style>

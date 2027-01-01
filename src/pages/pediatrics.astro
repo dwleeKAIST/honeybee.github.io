@@ -241,9 +241,10 @@ const faqLd = [
     })),
   },
 ];
+import ConsultButtons from '../components/ConsultButtons.astro';
 ---
 
-<Base title={title} description={description} jsonLd={faqLd}>
+<Base treatmentPage title={title} description={description} jsonLd={faqLd}>
   <section class="hero">
     <p class="eyebrow">소아 · 청소년 진료</p>
     <h1>동탄 목동 소아 한방 진료 — 증상 하나만 보지 않습니다</h1>
@@ -443,13 +444,7 @@ const faqLd = [
       {clinic.firstVisitNote} 수요일은 {clinic.wednesdayClose}까지 야간진료를 운영하여 하교
       후에도 내원하실 수 있습니다.
     </p>
-    <p class="cta-row">
-      <a class="cta" href={clinic.links.naverBooking}>네이버 예약</a>
-      <a class="cta ghost" href={`tel:${clinic.phone}`}>전화 {clinic.phone}</a>
-    </p>
-    <p class="cta-sub">
-      <a href={clinic.links.kakaoChannel}>카카오톡 문의</a> · <a href="/contact/">오시는 길</a>
-    </p>
+    <ConsultButtons />
     <p class="cta-sub">
       <a href="/contact/#first-visit">처음 오시는 분 안내</a> ·{' '}
       <a href="/doctors/">진료하는 의료진</a>

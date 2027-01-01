@@ -130,9 +130,10 @@ const care = [
     href: null,
   },
 ];
+import ConsultButtons from '../components/ConsultButtons.astro';
 ---
 
-<Base title={title} description={description} jsonLd={faqLd}>
+<Base treatmentPage title={title} description={description} jsonLd={faqLd}>
   <section class="hero">
     <p class="eyebrow">교통사고 · 자동차보험</p>
     <h1>동탄 교통사고 한방치료, 자동차보험으로 진료받으실 수 있습니다</h1>
@@ -307,12 +308,7 @@ const care = [
       자동차보험 접수나 진료 가능 시간이 궁금하시면 전화로 문의해 주세요. 사고
       상황과 증상을 확인한 뒤 어떻게 진행하면 되는지 안내해 드립니다.
     </p>
-    <p class="cta-row">
-      <a class="cta" href={`tel:${clinic.phone}`}>전화 {clinic.phone}</a>
-    </p>
-    <p class="cta-sub">
-      <a href={clinic.links.naverBooking}>네이버 예약</a> · <a href={clinic.links.kakaoChannel}>카카오톡 문의</a>
-    </p>
+    <ConsultButtons lead="tel" />
   </section>
 
   <style>

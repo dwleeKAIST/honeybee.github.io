@@ -80,9 +80,10 @@ const faqLd = [
     })),
   },
 ];
+import ConsultButtons from '../components/ConsultButtons.astro';
 ---
 
-<Base title={title} description={description} jsonLd={faqLd}>
+<Base treatmentPage title={title} description={description} jsonLd={faqLd}>
   <section class="hero">
     <p class="eyebrow">한방 다이어트</p>
     <h1>시호 다이어트, 환과 캡슐 중 무엇을 선택하나요?</h1>
@@ -217,12 +218,7 @@ const faqLd = [
       시호한의원은 {clinic.address.body}에 있습니다.
       상태를 먼저 확인한 뒤 어떤 처방이 맞는지 말씀드립니다. {clinic.firstVisitNote} {clinic.nightNote}
     </p>
-    <p class="cta-row">
-      <a class="cta" href={clinic.links.naverBooking}>다이어트 상담하기</a>
-    </p>
-    <p class="cta-sub">
-      전화 <a href={`tel:${clinic.phone}`}>{clinic.phone}</a> · <a href={clinic.links.kakaoChannel}>카카오톡 문의</a>
-    </p>
+    <ConsultButtons label="다이어트 상담하기" />
   </section>
 
   <style>

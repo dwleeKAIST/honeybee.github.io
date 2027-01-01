@@ -94,9 +94,10 @@ const faqLd = [
     })),
   },
 ];
+import ConsultButtons from '../../components/ConsultButtons.astro';
 ---
 
-<Base title={title} description={description} jsonLd={faqLd}>
+<Base treatmentPage title={title} description={description} jsonLd={faqLd}>
   <p class="crumb"><a href="/menstrual-pain/">← 월경통 · PMS 진료 안내</a></p>
 
   <section class="hero">
@@ -312,13 +313,7 @@ const faqLd = [
       수면, 소화, 피로, 통증, 스트레스와 전반적인 몸 상태를 함께 살펴봅니다.{' '}
       {clinic.firstVisitNote} {clinic.nightNote}
     </p>
-    <p class="cta-row">
-      <a class="cta" href={clinic.links.naverBooking}>월경 관련 진료 상담하기</a>
-      <a class="cta ghost" href={`tel:${clinic.phone}`}>전화 {clinic.phone}</a>
-    </p>
-    <p class="cta-sub">
-      <a href={clinic.links.kakaoChannel}>카카오톡 채널</a> · <a href="/contact/">오시는 길</a>
-    </p>
+    <ConsultButtons label="월경 관련 진료 상담하기" />
   </section>
 
   <style>

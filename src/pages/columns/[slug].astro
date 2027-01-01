@@ -4,6 +4,7 @@ import { clinic } from '../../data/clinic';
 import { getCollection, render } from 'astro:content';
 import { isoDate, koreanDate } from '../../lib/date';
 import ColumnCard from '../../components/ColumnCard.astro';
+import { topicOf } from '../../lib/column-topics';
 
 export async function getStaticPaths() {
   const columns = await getCollection('columns');
@@ -18,7 +19,7 @@ const all = (await getCollection('columns')).sort(
 const idx = all.findIndex((c) => c.id === entry.id);
 const newer = idx > 0 ? all[idx - 1] : null;
 const older = idx < all.length - 1 ? all[idx + 1] : null;
-const groupOf = (c: (typeof all)[number]) => c.data.category.split('·')[0].trim();
+const groupOf = (c: (typeof all)[number]) => topicOf(c.data.category);
 const others = all.filter((c) => c.id !== entry.id);
 const more = [
   ...others.filter((c) => groupOf(c) === groupOf(entry)),
@@ -52,6 +53,7 @@ const jsonLd = [
     },
   },
 ];
+import ConsultButtons from '../../components/ConsultButtons.astro';
 ---
 
 <Base title={seoTitle ?? title} description={summary} jsonLd={jsonLd}>
@@ -71,7 +73,7 @@ const jsonLd = [
 
   {related.length > 0 && (
     <section class="sec">
-      <h2>함께 보시면 좋은 안내</h2>
+      <h2>이 글과 이어지는 진료 안내는 무엇인가요?</h2>
       <ul class="plain">
         {related.map((r) => (
           <li><a href={r.href}>{r.label}</a></li>
@@ -81,16 +83,13 @@ const jsonLd = [
   )}
 
   <section class="sec">
-    <h2>상담과 예약</h2>
+    <h2>상담과 예약은 어떻게 하나요?</h2>
     <p>
       시호한의원은 {clinic.address.body}에 있습니다. 이 글의 내용이 지금
       상태에 해당하는지는 진찰로 확인해야 합니다.{' '}
       {clinic.firstVisitNote} {clinic.nightNote}
     </p>
-    <p class="cta-row">
-      <a class="cta" href={clinic.links.naverBooking}>네이버 예약</a>
-      <a class="cta ghost" href={`tel:${clinic.phone}`}>전화 {clinic.phone}</a>
-    </p>
+    <ConsultButtons />
   </section>
 
   {more.length > 0 && (
