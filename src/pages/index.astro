@@ -323,14 +323,33 @@ const spanText =
   </nav>
 
   {/* ══ SECTION 01-2 · 증상으로 찾기 ════════════════════ */}
-  <nav class="symptoms wide-out" aria-label="증상으로 진료 찾기">
-    <p class="eyebrow">어디가 불편하세요?</p>
-    <ul>
-      {symptoms.map((x) => (
-        <li><a href={x.href}>{x.t}</a></li>
-      ))}
-    </ul>
-  </nav>
+  <section class="symptoms wide-out" aria-labelledby="symptoms-h">
+    <div class="sym-h">
+      <p class="eyebrow">증상으로 찾기</p>
+      <h2 id="symptoms-h">어디가 불편해서 오셨나요?</h2>
+      <p class="sym-lead">
+        진료 이름을 몰라도 괜찮습니다. 지금 가장 불편한 곳을 고르시면 그
+        진료 안내로 이어집니다. 어디에 해당하는지 애매하면 전화로 물어보셔도
+        됩니다.
+      </p>
+      <p class="sym-tel">
+        <a class="arrow" href={`tel:${clinic.phone}`}>전화 상담 {clinic.phone}</a>
+      </p>
+    </div>
+    <nav aria-label="증상으로 진료 찾기">
+      <ol class="sym-list">
+        {symptoms.map((x, i) => (
+          <li>
+            <a href={x.href}>
+              <span class="sym-no" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+              <span class="sym-t">{x.t}</span>
+              <span class="sym-arrow" aria-hidden="true">→</span>
+            </a>
+          </li>
+        ))}
+      </ol>
+    </nav>
+  </section>
 
   {/* ══ SECTION 02 · PHILOSOPHY — 왼쪽 제목, 오른쪽 글 ═══════ */}
   <section class="philo split">
@@ -828,21 +847,36 @@ const spanText =
     .field-links a:hover { color: var(--accent); text-decoration: underline; }
 
     /* ── 01-2 증상으로 찾기 ─────────────────────────────── */
-    .symptoms { margin: 0 0 5.5rem; }
-    .symptoms ul {
-      display: flex; flex-wrap: wrap; gap: 0.5rem;
-      margin: 0; padding: 0; list-style: none;
+    /* ⚠ margin-inline 은 .wide-out 이 씁니다. 여기서 margin 을 통째로
+       주면 넓은 칸이 풀려 큰 화면에서 목록이 가운데로 좁아집니다 */
+    .symptoms { margin-block: 0 5.5rem; display: grid; gap: 1.8rem 4rem; }
+    .symptoms h2 {
+      font-size: clamp(1.55rem, 3.1vw, 2.35rem); font-weight: 600;
+      letter-spacing: -0.04em; line-height: 1.38; margin: 0 0 1rem;
     }
-    .symptoms a {
-      display: block; padding: 0.62rem 1.05rem;
-      background: var(--surface);
-      border: 1px solid #d7c9ba; border-radius: var(--radius);
-      font-size: 0.95rem; font-weight: 500;
-      text-decoration: none; color: var(--ink);
-      transition: border-color 0.15s, color 0.15s, background 0.15s;
+    .sym-lead { color: var(--ink-soft); line-height: 1.9; margin: 0 0 1.2rem; max-width: 28rem; }
+    .sym-tel { margin: 0; }
+    .sym-list {
+      list-style: none; margin: 0; padding: 0;
+      border-top: 1px solid var(--line);
     }
-    .symptoms a:hover,
-    .symptoms a:focus-visible { border-color: var(--accent); color: var(--accent-ink); background: var(--soft); }
+    .sym-list li { border-bottom: 1px solid var(--line); }
+    .sym-list a {
+      display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 0.9rem;
+      padding: 0.85rem 0.2rem; text-decoration: none; color: var(--ink);
+    }
+    .sym-no {
+      display: inline-grid; place-items: center;
+      width: 1.9rem; height: 1.9rem; border-radius: 50%;
+      background: var(--sunk); color: var(--eyebrow);
+      font-size: 0.76rem; font-weight: 700; letter-spacing: 0;
+      transition: background 0.15s, color 0.15s;
+    }
+    .sym-t { font-size: 1rem; font-weight: 600; letter-spacing: -0.03em; }
+    .sym-arrow { color: var(--accent); transition: transform 0.15s; }
+    .sym-list a:hover .sym-no, .sym-list a:focus-visible .sym-no { background: var(--primary); color: #fff; }
+    .sym-list a:hover .sym-t { color: var(--accent); }
+    .sym-list a:hover .sym-arrow { transform: translateX(3px); }
 
     /* ── 02 PHILOSOPHY — 왼쪽 제목 · 오른쪽 글 ──────────────── */
     .split { display: grid; gap: 0.5rem 4rem; }
@@ -1128,6 +1162,10 @@ const spanText =
       .hero-bg { object-position: 70% 40%; }
       .fields, .home-col, .book, .dispensary { padding-inline: max(6rem, calc(50vw - 38rem)); }
       .split { grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); }
+      .symptoms { grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); align-items: start; }
+      /* 목록은 두 줄(6 + 6)로 — 세로로 너무 길어지지 않게 */
+      .sym-list { display: grid; grid-template-columns: 1fr 1fr; column-gap: 2rem; border-top: 0; }
+      .sym-list li:nth-child(-n + 2) { border-top: 1px solid var(--line); }
       .philo { margin-inline: calc(50% - 50vw); padding-inline: max(6rem, calc(50vw - 38rem)); border-top: 0; padding-top: 0; }
       .precision { display: grid; grid-template-columns: 1fr 1fr; align-items: stretch; }
       .precision-media img { aspect-ratio: auto; height: 100%; min-height: 30rem; }
