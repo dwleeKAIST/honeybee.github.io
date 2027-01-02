@@ -6,6 +6,9 @@
 // 맞지 않는 글은 맨 끝 '진료 이야기' 로 들어갑니다.
 export const COLUMN_TOPICS: { key: string; label: string; match: string[] }[] = [
   { key: 'child-student', label: '소아 · 수험생', match: ['소아', '수험생'] },
+  // '수험생 · 비염'처럼 앞이 '수험생'인 분류는 위 child-student 가 먼저 잡으므로,
+  // 이 묶음에는 성인·일반 비염 글만 들어옵니다(앞에서부터 처음 맞는 묶음 하나).
+  { key: 'rhinitis', label: '비염 · 호흡기', match: ['비염', '호흡기', '후비루', '축농증', '보폐고'] },
   { key: 'herbal', label: '한약 · 탕전', match: ['한약', '탕전', '진료 이야기 · 탕전'] },
   { key: 'gongjindan', label: '공진단 · 보약', match: ['공진단', '보약', '경옥고'] },
   { key: 'skin', label: '피부미용', match: ['피부', '매선'] },
