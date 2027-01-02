@@ -94,6 +94,84 @@ const heroFacts = [
   '침 · 추나 · 첩약 건강보험 적용',
 ];
 
+// 첫 화면 바로 아래 진료 분야 줄. 분야 이름은 대표 페이지로, 작은 글은
+// 그 분야의 세부 페이지로 갑니다.
+const fields = [
+  {
+    t: '통증 · 체형',
+    href: '/pain/',
+    links: [
+      { href: '/pain/', t: '목 · 어깨 · 허리' },
+      { href: '/car-accident/', t: '교통사고' },
+      { href: '/treatments/chuna/', t: '추나' },
+      { href: '/treatments/dochim/', t: '도침' },
+    ],
+  },
+  {
+    t: '여성 · 자율신경',
+    href: '/menstrual-pain/',
+    links: [
+      { href: '/menstrual-pain/', t: '월경통 · PMS' },
+      { href: '/menopause/', t: '갱년기' },
+      { href: '/autonomic/', t: '자율신경' },
+      { href: '/digestion/', t: '소화' },
+    ],
+  },
+  {
+    t: '아이 · 수험생',
+    href: '/pediatrics/',
+    links: [
+      { href: '/pediatrics/', t: '소아' },
+      { href: '/rhinitis/', t: '비염' },
+      { href: '/student-care/', t: '수험생 클리닉' },
+    ],
+  },
+  {
+    t: '한약 · 피부',
+    href: '/gongjindan/',
+    links: [
+      { href: '/gongjindan/', t: '공진단' },
+      { href: '/insurance-herbs/', t: '보험한약' },
+      { href: '/skin-care/', t: '피부미용' },
+      { href: '/facial-maeseon/', t: '안면매선' },
+    ],
+  },
+];
+
+// 예약 안내 띠의 아이콘 (선 굵기 1.5, 24px 격자)
+const bIcon = (d: string) =>
+  `<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+const booking = [
+  {
+    href: '#visit',
+    t: '진료시간 · 오시는 길',
+    sub: `${clinic.address.short} · 주차 안내`,
+    icon: bIcon('<path d="M12 20s6-5.4 6-10a6 6 0 1 0-12 0c0 4.6 6 10 6 10z"/><circle cx="12" cy="10" r="2.2"/>'),
+    ext: false,
+  },
+  {
+    href: `tel:${clinic.phone}`,
+    t: `전화 예약 ${clinic.phone}`,
+    sub: '진료시간 안에 바로 예약하실 수 있습니다',
+    icon: bIcon('<path d="M8.6 4.8 6.4 5.6c-1 .4-1.5 1.5-1.2 2.5 1.7 5.3 5.5 9.1 10.7 10.7 1 .3 2.1-.2 2.5-1.2l.8-2.2-3.6-1.9-1.6 1.6c-2.1-1-3.8-2.7-4.8-4.8l1.6-1.6z"/>'),
+    ext: false,
+  },
+  {
+    href: clinic.links.kakaoChannel,
+    t: '카카오톡 채팅 상담',
+    sub: '진료 전 궁금한 점을 남겨 주세요',
+    icon: bIcon('<path d="M12 5c-4.4 0-8 2.8-8 6.2 0 2.2 1.5 4.1 3.7 5.2L7 20l3.6-2.4c.5.1.9.1 1.4.1 4.4 0 8-2.8 8-6.3S16.4 5 12 5z"/>'),
+    ext: true,
+  },
+  {
+    href: clinic.links.naverBooking,
+    t: '네이버 예약',
+    sub: '원하시는 날짜와 시간을 고르실 수 있습니다',
+    icon: bIcon('<rect x="4.5" y="5.5" width="15" height="14" rx="2"/><path d="M4.5 10h15M9 3.5v4M15 3.5v4"/>'),
+    ext: true,
+  },
+];
+
 const care = [
   {
     no: '01',
@@ -198,41 +276,55 @@ const spanText =
 <Base title={clinic.homeTitle} description={clinic.metaDescription}>
   <PromoBanner />
 
-  {/* ══ SECTION 01 · HERO ═══════════════════════════════ */}
-  <section class="hero">
+  {/* ══ SECTION 01 · HERO — 사진 위에 큰 글 ═══════════════ */}
+  <section class={`hero${heroPhoto ? ' has-photo' : ''}`}>
+    {heroPhoto && (
+      <img
+        class="hero-bg"
+        src={heroPhoto}
+        alt="시호한의원 진료실에서 한의사가 환자의 맥을 짚으며 상담하는 모습"
+        width={imgSize(heroPhoto)?.width}
+        height={imgSize(heroPhoto)?.height}
+        loading="eager"
+        fetchpriority="high"
+      />
+    )}
     <div class="hero-text">
       <p class="eyebrow">경기 화성시 동탄구 목동</p>
-      <h1>같은 증상이라도, 같은 몸은 없습니다.</h1>
+      <h1>같은 증상이라도,<br /> 같은 몸은 없습니다.</h1>
       <p class="hero-lead">
         충분히 듣고 세심하게 살핀 뒤, 지금 필요한 치료를 함께 정합니다.
       </p>
       <p class="hero-cta">
         <a class="cta lg" href={clinic.links.naverBooking}>진료 예약하기</a>
+        <a class="cta lg line" href={`tel:${clinic.phone}`}>전화 {clinic.phone}</a>
       </p>
       <ul class="hero-facts">
         {heroFacts.map((f) => <li>{f}</li>)}
       </ul>
-      <p class="hero-sub">
-        전화로도 예약하실 수 있습니다 <a href={`tel:${clinic.phone}`}>{clinic.phone}</a>
-      </p>
     </div>
-    {heroPhoto && (
-      <figure class="hero-media">
-        <img
-          src={heroPhoto}
-          alt="시호한의원 진료실에서 한의사가 환자의 맥을 짚으며 상담하는 모습"
-          width={imgSize(heroPhoto)?.width}
-          height={imgSize(heroPhoto)?.height}
-          loading="eager"
-          fetchpriority="high"
-        />
-      </figure>
-    )}
   </section>
 
+  {/* ══ SECTION 01-1 · 진료 분야 줄 ══════════════════════ */}
+  <nav class="fields" aria-label="진료 분야 바로가기">
+    <ul>
+      {fields.map((f) => (
+        <li>
+          <a class="field-t" href={f.href}>
+            {f.t}
+            <span aria-hidden="true">→</span>
+          </a>
+          <p class="field-links">
+            {f.links.map((l) => <a href={l.href}>{l.t}</a>)}
+          </p>
+        </li>
+      ))}
+    </ul>
+  </nav>
+
   {/* ══ SECTION 01-2 · 증상으로 찾기 ════════════════════ */}
-  <nav class="symptoms" aria-label="증상으로 진료 찾기">
-    <p class="symptoms-label">어디가 불편하세요?</p>
+  <nav class="symptoms wide-out" aria-label="증상으로 진료 찾기">
+    <p class="eyebrow">어디가 불편하세요?</p>
     <ul>
       {symptoms.map((x) => (
         <li><a href={x.href}>{x.t}</a></li>
@@ -240,23 +332,28 @@ const spanText =
     </ul>
   </nav>
 
-  {/* ══ SECTION 02 · PHILOSOPHY ═════════════════════════ */}
-  <section class="philo">
-    <h2>증상보다 사람을 먼저 봅니다.</h2>
-    <p>
-      같은 증상이라도 그 원인과 회복의 과정은 다를 수 있습니다. 시호는 충분히
-      듣고, 세심하게 살피며, 필요한 치료를 함께 고민합니다.
-    </p>
-    <p class="philo-slogan">
-      <span>비로소 시<em>始</em>, 빛날 호<em>熩</em></span>
-      <strong>비로소 빛을 열다</strong>
-      <a href="/story/">이름에 담긴 뜻</a>
-    </p>
+  {/* ══ SECTION 02 · PHILOSOPHY — 왼쪽 제목, 오른쪽 글 ═══════ */}
+  <section class="philo split">
+    <div class="split-h">
+      <p class="eyebrow">시호의 진료</p>
+      <h2>증상보다 사람을 먼저 봅니다.</h2>
+    </div>
+    <div class="split-b">
+      <p>
+        같은 증상이라도 그 원인과 회복의 과정은 다를 수 있습니다. 시호는 충분히
+        듣고, 세심하게 살피며, 필요한 치료를 함께 고민합니다.
+      </p>
+      <p class="philo-slogan">
+        <span>비로소 시<em>始</em>, 빛날 호<em>熩</em></span>
+        <strong>비로소 빛을 열다</strong>
+        <a class="arrow" href="/story/">이름에 담긴 뜻</a>
+      </p>
+    </div>
   </section>
 
   {/* ══ SECTION 03 · SIGNATURE CARE ═════════════════════ */}
   <section class="care wide-out">
-    <p class="sec-label">Signature Care</p>
+    <p class="eyebrow">진료 안내</p>
     <h2 class="sec-h">어떤 진료를 찾으시나요?</h2>
     {care.filter((c) => c.photo).map((c, i) => (
       <article class={`care-row${i % 2 ? ' flip' : ''}`}>
@@ -298,14 +395,25 @@ const spanText =
     </ul>
     <p class="care-rest">
       수험생·갱년기·다이어트·소아를 위한 <a href="/treatments/clinics/">맞춤 클리닉</a>도 있습니다.{' '}
-      <a class="more" href="/treatments/">전체 진료 보기</a>
+      <a class="more arrow" href="/treatments/">전체 진료 보기</a>
     </p>
   </section>
 
-  {/* ══ SECTION 04 · PRECISION CARE ═════════════════════ */}
+  {/* ══ SECTION 04 · PRECISION CARE — 사진 + 짙은 갈색 판 ══ */}
   <section class="precision">
+    {backPhoto && (
+      <figure class="precision-media">
+        <img
+          src={backPhoto}
+          alt="시호한의원에서 한의사가 환자의 등에 침을 놓는 모습"
+          width={imgSize(backPhoto)?.width}
+          height={imgSize(backPhoto)?.height}
+          loading="lazy"
+        />
+      </figure>
+    )}
     <div class="precision-inner">
-      <p class="eyebrow olive">Precision Care</p>
+      <p class="eyebrow">정밀 진료</p>
       <h2>보이지 않는 곳까지 살핍니다.</h2>
       <p class="precision-lead">
         초음파로 통증 부위와 주변 조직을 확인하고, 진찰 소견을 종합해 치료
@@ -321,22 +429,11 @@ const spanText =
         기본 항목은 <a href="/autonomic/">원내 혈액검사</a>로 확인할 수 있습니다.
       </p>
     </div>
-    {backPhoto && (
-      <figure class="precision-media">
-        <img
-          src={backPhoto}
-          alt="시호한의원에서 한의사가 환자의 등에 침을 놓는 모습"
-          width={imgSize(backPhoto)?.width}
-          height={imgSize(backPhoto)?.height}
-          loading="lazy"
-        />
-      </figure>
-    )}
   </section>
 
   {/* ══ SECTION 05 · OUR DOCTORS ════════════════════════ */}
   <section class="docs wide-out">
-    <p class="sec-label">Our Doctors</p>
+    <p class="eyebrow">의료진</p>
     <h2 class="sec-h">어떤 한의사가 진료하나요?</h2>
     <p class="docs-lead">
       한 분의 환자를 두 의료진이 함께 살펴보는 협진 방식으로 진료의 연속성을
@@ -379,7 +476,7 @@ const spanText =
         </p>
       </article>
     </div>
-    <p class="more center"><a href="/doctors/">두 원장의 이력과 진료 요일</a></p>
+    <p class="more center"><a class="arrow" href="/doctors/">두 원장의 이력과 진료 요일</a></p>
   </section>
 
   {/* ══ SECTION 06 · HERBAL MEDICINE ════════════════════ */}
@@ -420,7 +517,7 @@ const spanText =
 
   {/* ══ SECTION 07 · SIHO SPACE ═════════════════════════ */}
   <section class="space wide-out">
-    <p class="sec-label">Siho Space</p>
+    <p class="eyebrow">둘러보기</p>
     <h2 class="sec-h">한의원은 어떻게 생겼나요?</h2>
     <div class="space-grid">
       {spaceBig && (
@@ -458,7 +555,7 @@ const spanText =
   {hasDecoctions && (
     <section class="dispensary">
       <div class="dispensary-inner">
-        <p class="eyebrow olive">Siho Dispensary</p>
+        <p class="eyebrow">원내 조제탕전실</p>
         <h2>오늘도 시호 안에서 한약을 짓습니다.</h2>
         <p class="disp-lead">
           원내 조제탕전실에서 지은 한약의 실제 기록입니다. 환자 정보는 담지
@@ -520,27 +617,74 @@ const spanText =
     </section>
   )}
 
-  {/* ══ SECTION 08-2 · SIHO COLUMN ══════════════════════ */}
+  {/* ══ SECTION 08-2 · 건강칼럼 — 왼쪽 소개, 오른쪽 글 목록 ═ */}
   {homeColumns.length > 0 && (
-    <section class="home-col wide-out">
-      <p class="sec-label">Siho Column</p>
-      <h2 class="sec-h">시호한의원 건강칼럼에는 어떤 글이 있나요?</h2>
-      <p class="home-col-lead">
-        진료실에서 자주 듣는 질문과, 그때 무엇을 확인하는지를 원장이 직접
-        씁니다.
-      </p>
-      <ul class="home-col-grid">
+    <section class="home-col">
+      <div class="home-col-h">
+        <p class="eyebrow">건강칼럼</p>
+        <h2>시호한의원 건강칼럼에는 어떤 글이 있나요?</h2>
+        <p class="home-col-lead">
+          진료실에서 자주 듣는 질문과, 그때 무엇을 확인하는지를 원장이 직접
+          씁니다.
+        </p>
+        <p class="home-col-more">
+          <a class="arrow" href="/columns/">전체 칼럼 보기</a>
+          <a class="arrow" href="/faq/">자주 묻는 질문</a>
+        </p>
+      </div>
+      <ul class="home-col-list">
         {homeColumns.map((c) => (
-          <li><ColumnCard entry={c} h="h3" /></li>
+          <li>
+            <a href={`/columns/${c.id}/`}>
+              <span class="hc-cat">{c.data.category}</span>
+              <span class="hc-t">{c.data.title}</span>
+              <span class="hc-arrow" aria-hidden="true">→</span>
+            </a>
+          </li>
         ))}
       </ul>
-      <p class="more"><a href="/columns/">전체 칼럼 보기 →</a></p>
     </section>
   )}
 
+  {/* ══ SECTION 08-3 · 예약 안내 + 자주 묻는 질문 — 짙은 갈색 띠 ═ */}
+  <section class="book">
+    <div class="book-l">
+      <p class="eyebrow">진료 예약 안내</p>
+      <h2>진료 예약은 어떻게 하나요?</h2>
+      <ul class="book-list">
+        {booking.map((b) => (
+          <li>
+            <a href={b.href}>
+              <span class="book-ico"><Fragment set:html={b.icon} /></span>
+              <span class="book-t">
+                <strong>{b.t}</strong>
+                <small>{b.sub}</small>
+              </span>
+              <span class="book-arrow" aria-hidden="true">{b.ext ? '↗' : '→'}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+    {homeFaq.length > 0 && (
+      <div class="book-r home-faq">
+        <h3>처음 오시는 분이 자주 묻는 질문</h3>
+        <div class="home-faq-list">
+          {homeFaq.map(({ id, q, Content }) => (
+            <details>
+              <summary>{q}</summary>
+              <div class="home-faq-a"><Content /></div>
+            </details>
+          ))}
+        </div>
+        <p class="more"><a class="arrow" href="/faq/">자주 묻는 질문 전체 보기</a></p>
+      </div>
+    )}
+  </section>
+
   {/* ══ SECTION 09 · VISIT SIHO ═════════════════════════ */}
-  <section class="visit wide-out">
-    <p class="sec-label">Visit Siho</p>
+  <section class="visit wide-out" id="visit">
+    <p class="eyebrow">오시는 길</p>
     <h2 class="sec-h">진료시간과 오시는 길</h2>
     <div class="visit-grid">
       <div>
@@ -576,21 +720,6 @@ const spanText =
       </div>
     </div>
 
-    {homeFaq.length > 0 && (
-      <div class="home-faq">
-        <h3>처음 오시는 분이 자주 묻는 질문</h3>
-        <div class="home-faq-list">
-          {homeFaq.map(({ id, q, Content }) => (
-            <details>
-              <summary>{q}</summary>
-              <div class="home-faq-a"><Content /></div>
-            </details>
-          ))}
-        </div>
-        <p class="more"><a href="/faq/">자주 묻는 질문 전체 보기 →</a></p>
-      </div>
-    )}
-
     <VisitMap level="h3" more wide />
 
     <ul class="plain treat-list">
@@ -608,10 +737,11 @@ const spanText =
 
 
   <style>
-    /* 글은 읽기 좋은 폭을 유지하고, 사진이 주인공인 칸만 넓힙니다.
+    /* 2027-01 리뉴얼 — 아이보리 바탕, 짙은 갈색 글자, 사진 위 큰 제목.
+       글은 읽기 좋은 폭을 유지하고, 사진이 주인공인 칸만 넓힙니다.
        main 밖으로 나갔다가 안쪽 여백으로 다시 가둬 1920px 에서도
        1292px 에서 멈춥니다. */
-    .wide-out {
+    .wide-out, .bleed {
       margin-inline: calc(50% - 50vw);
       padding-inline: max(var(--pad), calc(50vw - 38rem));
     }
@@ -620,131 +750,144 @@ const spanText =
     @media (min-width: 62rem) {
       .wide-out { padding-inline: max(6rem, calc(50vw - 38rem)); }
     }
-    .sec-label {
-      margin: 0 0 0.85rem;
-      font-family: var(--sans);
-      font-size: 0.76rem; font-weight: 700; letter-spacing: 0.2em;
-      color: var(--olive); text-transform: uppercase;
-      padding-bottom: 0.7rem; border-bottom: 1px solid var(--line);
+    .sec-h, .home-col h2, .book h2, .split h2 {
+      font-size: clamp(1.55rem, 3.1vw, 2.35rem); font-weight: 600;
+      letter-spacing: -0.04em; line-height: 1.38; margin: 0 0 1.5rem;
     }
-    .sec-h {
-      font-size: clamp(1.4rem, 2.8vw, 1.8rem); font-weight: 600;
-      letter-spacing: -0.02em; margin: 0 0 1.5rem;
-    }
-    .eyebrow {
-      margin: 0 0 0.9rem; font-family: var(--sans);
-      font-size: 0.74rem; font-weight: 700; letter-spacing: 0.2em;
-      color: var(--accent);
-    }
-    .eyebrow.olive { color: var(--olive); text-transform: uppercase; }
     .more a, a.more { font-family: var(--sans); font-size: 0.95rem; }
     .more.center { text-align: center; margin: 2.5rem 0 0; }
+    /* 글 끝의 → 화살표 */
+    a.arrow { font-weight: 600; text-decoration: none; color: var(--ink); white-space: nowrap; }
+    a.arrow::after { content: ' →'; color: var(--accent); }
+    a.arrow:hover { color: var(--accent); }
 
-    /* ── 01 HERO — 사진이 화면의 60~70% ─────────────────── */
-    .hero { margin: 0 0 5rem; }
-    .hero-text { max-width: var(--read); margin: 1.5rem 0 2rem; }
+    /* ── 01 HERO — 사진을 화면 가득, 왼쪽에 흰 글씨 ─────────── */
+    .hero {
+      position: relative; isolation: isolate;
+      margin: -2.75rem calc(50% - 50vw) 0;
+      padding: 6rem max(var(--pad), calc(50vw - 38rem)) 3.5rem;
+      min-height: clamp(32rem, 86svh, 44rem);
+      display: flex; align-items: flex-end;
+      background: var(--cocoa); color: #fffaf3;
+      overflow: hidden;
+    }
+    .hero-bg {
+      position: absolute; inset: 0; z-index: -2;
+      width: 100%; height: 100%; object-fit: cover; object-position: 62% 40%;
+    }
+    .hero.has-photo::before {
+      content: ''; position: absolute; inset: 0; z-index: -1;
+      background:
+        linear-gradient(180deg, rgb(35 22 15 / 0.15) 0%, rgb(35 22 15 / 0.55) 45%, rgb(35 22 15 / 0.88) 100%);
+    }
+    .hero-text { max-width: 36rem; }
+    .hero .eyebrow { color: var(--honey); }
+    .hero .eyebrow::before { background: var(--honey); }
     .hero h1 {
-      font-size: clamp(2rem, 6.4vw, 3.4rem);
-      line-height: 1.32; letter-spacing: -0.035em; font-weight: 600;
-      margin: 0 0 1.4rem; text-wrap: balance;
+      font-size: clamp(2.05rem, 5.6vw, 3.55rem);
+      line-height: 1.3; letter-spacing: -0.05em; font-weight: 500;
+      margin: 0 0 1.2rem; color: #fffaf3;
     }
     .hero-lead {
-      font-size: 1.08rem; line-height: 1.85; color: var(--ink-soft);
-      margin: 0 0 2rem;
+      font-size: clamp(1.02rem, 1.6vw, 1.2rem); line-height: 1.8; color: #f1e5d6;
+      margin: 0 0 1.8rem;
     }
-    .hero-cta { margin: 0 0 0.9rem; }
+    .hero-cta { display: flex; flex-wrap: wrap; gap: 0.6rem; margin: 0 0 1.3rem; }
+    .hero .cta { background: #fffaf3; color: var(--primary); }
+    .hero .cta:hover { background: #fff; color: var(--primary-ink); }
+    .hero .cta.line { background: transparent; color: #fffaf3; border: 1px solid rgb(255 250 243 / 0.5); }
+    .hero .cta.line:hover { border-color: #fffaf3; background: rgb(255 250 243 / 0.08); }
     .hero-facts {
-      margin: 0 0 0.75rem; padding: 0; list-style: none;
-      font-family: var(--sans); font-size: 0.9rem; color: var(--ink-soft);
+      margin: 0; padding: 0; list-style: none;
+      font-size: 0.9rem; color: #e6d6c3;
       display: flex; flex-wrap: wrap; column-gap: 0.55rem; row-gap: 0.2rem;
     }
-    .hero-facts li { word-break: keep-all; }
-    .hero-facts li:not(:last-child)::after {
-      content: '·'; margin-left: 0.55rem; color: var(--line);
-    }
-    .hero-sub { margin: 0; font-size: 0.92rem; color: var(--ink-soft); }
-    .cta.lg { padding: 0.95rem 2.1rem; font-size: 1.02rem; }
-    .hero-media {
-      margin: 0 calc(50% - 50vw); padding: 0; overflow: hidden;
-    }
-    .hero-media img {
-      display: block; width: 116%; margin-left: -8%; height: auto;
-      aspect-ratio: 16 / 9; object-fit: cover; object-position: 50% 42%;
-    }
+    .hero-facts li:not(:last-child)::after { content: '·'; margin-left: 0.55rem; opacity: 0.6; }
+    .cta.lg { padding: 0.95rem 1.8rem; font-size: 1.02rem; }
 
-    /* ── 01-2 증상으로 찾기 — 카드가 아니라 글줄에 가깝게 ─── */
-    .symptoms { margin: 0 0 5rem; }
-    .symptoms-label {
-      margin: 0 0 1rem; font-family: var(--sans);
-      font-size: 0.86rem; font-weight: 700; letter-spacing: 0.02em;
-      color: var(--ink-soft);
+    /* ── 01-1 진료 분야 줄 — 세로 선으로 나눈 네 칸 ─────────── */
+    .fields {
+      margin: 0 calc(50% - 50vw) 4.5rem;
+      padding-inline: max(var(--pad), calc(50vw - 38rem));
+      background: var(--surface);
+      border-bottom: 1px solid var(--line-soft);
     }
+    .fields ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; }
+    .fields li { padding: 1.4rem 1rem 1.5rem; border-bottom: 1px solid var(--line-soft); }
+    .fields li:nth-child(odd) { padding-left: 0; border-right: 1px solid var(--line-soft); }
+    .fields li:nth-last-child(-n + 2) { border-bottom: 0; }
+    .field-t {
+      display: flex; justify-content: space-between; align-items: baseline; gap: 0.5rem;
+      font-size: 1.08rem; font-weight: 650; letter-spacing: -0.035em;
+      color: var(--ink); text-decoration: none; margin-bottom: 0.45rem;
+    }
+    .field-t span { color: var(--accent); font-weight: 400; }
+    .field-t:hover { color: var(--accent); }
+    .field-links { margin: 0; display: flex; flex-wrap: wrap; gap: 0.1rem 0.75rem; }
+    .field-links a { font-size: 0.86rem; color: var(--ink-soft); text-decoration: none; }
+    .field-links a:hover { color: var(--accent); text-decoration: underline; }
+
+    /* ── 01-2 증상으로 찾기 ─────────────────────────────── */
+    .symptoms { margin: 0 0 5.5rem; }
     .symptoms ul {
       display: flex; flex-wrap: wrap; gap: 0.5rem;
       margin: 0; padding: 0; list-style: none;
     }
     .symptoms a {
-      display: block; padding: 0.7rem 1.1rem;
-      border: 1px solid var(--line); border-radius: 999px;
-      font-family: var(--sans); font-size: 0.95rem;
+      display: block; padding: 0.62rem 1.05rem;
+      background: var(--surface);
+      border: 1px solid #d7c9ba; border-radius: var(--radius);
+      font-size: 0.95rem; font-weight: 500;
       text-decoration: none; color: var(--ink);
-      transition: border-color 0.15s, color 0.15s;
+      transition: border-color 0.15s, color 0.15s, background 0.15s;
     }
     .symptoms a:hover,
-    .symptoms a:focus-visible { border-color: var(--accent); color: var(--accent-ink); }
+    .symptoms a:focus-visible { border-color: var(--accent); color: var(--accent-ink); background: var(--soft); }
 
-    /* ── 02 PHILOSOPHY — 아이콘도 카드도 없습니다 ───────── */
-    .philo {
-      max-width: 36rem; margin: 0 auto 6rem; text-align: center;
-    }
-    .philo h2 {
-      font-size: clamp(1.5rem, 4vw, 2.1rem); font-weight: 600;
-      letter-spacing: -0.03em; line-height: 1.5; margin: 0 0 1.6rem;
-    }
-    .philo p {
-      font-size: 1.04rem; line-height: 2.05; color: var(--ink-soft);
-      margin: 0 0 2.4rem;
+    /* ── 02 PHILOSOPHY — 왼쪽 제목 · 오른쪽 글 ──────────────── */
+    .split { display: grid; gap: 0.5rem 4rem; }
+    .split-b > p:first-child { margin-top: 0; }
+    .philo { margin: 0 0 6rem; padding-top: 3rem; border-top: 1px solid var(--line); }
+    .philo .split-b > p:first-child {
+      font-size: 1.08rem; line-height: 2; color: var(--ink-soft); margin-bottom: 2rem;
     }
     .philo-slogan {
-      display: flex; flex-direction: column; align-items: center; gap: 0.5rem;
-      margin: 0; padding-top: 2.2rem; border-top: 1px solid var(--line);
-      font-size: 0.9rem;
+      display: flex; flex-direction: column; align-items: flex-start; gap: 0.35rem;
+      margin: 0; padding: 1.4rem 1.5rem; background: var(--sunk); border-radius: var(--radius);
     }
-    .philo-slogan span { color: var(--ink-soft); font-size: 0.85rem; }
+    .philo-slogan span { color: var(--ink-soft); font-size: 0.86rem; }
     .philo-slogan span em { font-style: normal; opacity: 0.6; margin-left: 0.15em; }
-    .philo-slogan strong {
-      font-family: var(--head); font-size: 1.25rem; font-weight: 600;
-      letter-spacing: 0.02em;
-    }
-    .philo-slogan a { font-family: var(--sans); font-size: 0.9rem; }
+    .philo-slogan strong { font-size: 1.3rem; font-weight: 650; letter-spacing: -0.03em; margin-bottom: 0.3rem; }
+    .philo-slogan a { font-size: 0.92rem; }
 
-    /* ── 03 SIGNATURE CARE — 편집형, 카드 없음 ──────────── */
+    /* ── 03 SIGNATURE CARE ─────────────────────────────── */
     .care { margin-block: 0 5.5rem; }
     .care-row {
       display: grid; gap: 1.5rem; align-items: center;
       margin: 0 0 3.5rem;
     }
-    .care-row.no-photo {
-      max-width: var(--read);
-      padding-left: 1.2rem; border-left: 2px solid var(--line);
-    }
     .care-media img {
       width: 100%; height: auto; display: block;
-      aspect-ratio: 3 / 2; object-fit: cover;
+      aspect-ratio: 3 / 2; object-fit: cover; border-radius: var(--radius);
     }
     .care-no {
-      margin: 0 0 0.5rem; font-family: var(--sans);
-      font-size: 0.78rem; font-weight: 700; letter-spacing: 0.18em;
+      margin: 0 0 0.5rem;
+      font-size: 0.82rem; font-weight: 600; letter-spacing: 0.06em;
       color: var(--olive);
     }
     .care-text h3 {
-      font-size: clamp(1.3rem, 2.8vw, 1.6rem); font-weight: 600;
-      margin: 0 0 0.9rem; letter-spacing: -0.02em;
+      font-size: clamp(1.35rem, 2.6vw, 1.75rem); font-weight: 600;
+      margin: 0 0 0.9rem; letter-spacing: -0.04em;
     }
     .care-text > p { color: var(--ink-soft); line-height: 1.95; margin: 0 0 1.1rem; }
-    .care-links { margin: 0; padding: 0; list-style: none; font-family: var(--sans); }
-    .care-links li { display: inline; font-size: 0.95rem; }
-    .care-links li + li::before { content: ' · '; color: var(--line); }
+    .care-links { margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 0.4rem; }
+    .care-links li { font-size: 0.9rem; }
+    .care-links a {
+      display: inline-block; padding: 0.3rem 0.75rem;
+      border: 1px solid var(--line); border-radius: 999px;
+      text-decoration: none; color: var(--ink-soft);
+    }
+    .care-links a:hover { border-color: var(--accent); color: var(--accent); }
     .care-cards {
       list-style: none; margin: 0 0 2.5rem; padding: 0;
       display: grid; grid-template-columns: 1fr; gap: 1rem;
@@ -753,15 +896,14 @@ const spanText =
     @media (min-width: 62rem) { .care-cards { grid-template-columns: repeat(3, 1fr); } }
     .care-card {
       display: flex; flex-direction: column;
-      padding: 1.4rem 1.4rem 1.5rem;
+      padding: 1.6rem 1.5rem 1.6rem;
       background: var(--surface);
       border: 1px solid var(--line-soft);
-      border-top: 2px solid var(--accent);
-      border-radius: 4px;
+      border-radius: var(--radius);
     }
     .care-card h3 {
-      font-size: clamp(1.2rem, 2.4vw, 1.4rem); font-weight: 600;
-      margin: 0 0 0.7rem; letter-spacing: -0.02em;
+      font-size: clamp(1.2rem, 2.2vw, 1.38rem); font-weight: 600;
+      margin: 0 0 0.7rem; letter-spacing: -0.035em;
     }
     .care-card h3 a { text-decoration: none; color: var(--ink); }
     .care-card h3 a:hover { color: var(--accent); }
@@ -769,35 +911,31 @@ const spanText =
     .care-rest {
       max-width: var(--read); margin: 0;
       font-size: 0.95rem; line-height: 1.95; color: var(--ink-soft);
-      font-family: var(--sans);
     }
     .care-rest .more { display: block; margin-top: 0.9rem; }
 
-    /* ── 04 PRECISION CARE — 짙은 띠 하나 ───────────────── */
+    /* ── 04 PRECISION CARE — 사진 + 짙은 갈색 판 ─────────── */
     .precision {
       margin: 0 calc(50% - 50vw) 5.5rem;
-      padding: 4.5rem max(var(--pad), calc(50vw - 38rem));
-      background: var(--ink); color: #f1efe8;
+      background: var(--cocoa); color: #efe3d3;
     }
-    .precision-inner { max-width: 40rem; }
+    .precision-inner { padding: 3.5rem var(--pad) 4rem; }
     .precision h2 {
-      font-size: clamp(1.6rem, 4.4vw, 2.3rem); font-weight: 600;
-      letter-spacing: -0.03em; line-height: 1.45; margin: 0 0 1.3rem;
-      color: #fff;
+      font-size: clamp(1.6rem, 3.3vw, 2.4rem); font-weight: 600;
+      letter-spacing: -0.045em; line-height: 1.38; margin: 0 0 1.3rem;
+      color: #fff8f0;
     }
-    .precision-lead { font-size: 1.04rem; line-height: 2; margin: 0 0 2rem; color: #ddd9cf; }
-    .precision .eyebrow.olive { color: #a9b095; }
+    .precision .eyebrow { color: var(--honey); }
+    .precision .eyebrow::before { background: var(--honey); }
+    .precision-lead { font-size: 1.04rem; line-height: 2; margin: 0 0 2rem; color: #e3d3c0; }
     .precision-cta { display: flex; gap: 0.6rem; flex-wrap: wrap; margin: 0 0 1.8rem; }
     .precision .cta.ghost {
-      color: #f1efe8; border-color: #6a6c66; background: transparent;
+      color: #fff8f0; border-color: rgb(255 248 240 / 0.35); background: transparent;
     }
-    .precision .cta.ghost:hover { border-color: #f1efe8; }
-    .precision-sub {
-      margin: 0; font-size: 0.94rem; line-height: 1.95; color: #b9b5ab;
-      font-family: var(--sans);
-    }
-    .precision-sub a { color: #f1efe8; text-decoration-color: #6a6c66; }
-    .precision-media { margin: 2.5rem 0 0; }
+    .precision .cta.ghost:hover { border-color: var(--honey); color: var(--honey); }
+    .precision-sub { margin: 0; font-size: 0.94rem; line-height: 1.95; color: #c9b6a2; }
+    .precision-sub a { color: #fff8f0; text-decoration-color: rgb(255 248 240 / 0.4); }
+    .precision-media { margin: 0; }
     .precision-media img {
       width: 100%; height: auto; display: block;
       aspect-ratio: 3 / 2; object-fit: cover;
@@ -807,176 +945,210 @@ const spanText =
     .docs { margin-block: 0 5.5rem; }
     .docs-lead { max-width: var(--read); color: var(--ink-soft); line-height: 1.95; margin: 0 0 2.5rem; }
     .docs-grid { display: grid; gap: 2.5rem; }
+    .doc { display: grid; gap: 0 1.5rem; align-content: start; }
     .doc img {
       width: 100%; max-width: 17rem; height: auto; display: block;
       aspect-ratio: 3 / 4; object-fit: cover; margin-bottom: 1.2rem;
+      border-radius: var(--radius); background: var(--sunk);
     }
-    .doc h3 {
-      font-size: 1.35rem; font-weight: 600; margin: 0 0 0.3rem; letter-spacing: -0.02em;
-    }
-    .doc h3 span { font-size: 0.95rem; font-weight: 400; color: var(--ink-soft); }
-    .doc-cred {
-      margin: 0 0 0.9rem; font-family: var(--sans);
-      font-size: 0.86rem; font-weight: 600; color: var(--accent);
-    }
+    .doc h3 { font-size: 1.45rem; font-weight: 650; margin: 0 0 0.3rem; letter-spacing: -0.04em; }
+    .doc h3 span { font-size: 0.95rem; font-weight: 500; color: var(--ink-soft); margin-left: 0.2rem; }
+    .doc-cred { margin: 0 0 0.9rem; font-size: 0.88rem; font-weight: 600; color: var(--eyebrow); }
     .doc p { color: var(--ink-soft); line-height: 1.95; margin: 0; max-width: var(--read); }
 
     /* ── 06 HERBAL MEDICINE ─────────────────────────────── */
     .herbal { margin: 0 0 5.5rem; }
     .herbal h2 {
-      font-size: clamp(1.4rem, 3.4vw, 1.95rem); font-weight: 600;
-      letter-spacing: -0.03em; line-height: 1.5; margin: 0 0 1.3rem;
+      font-size: clamp(1.5rem, 3vw, 2.2rem); font-weight: 600;
+      letter-spacing: -0.045em; line-height: 1.42; margin: 0 0 1.3rem;
     }
     .herbal-text > p { color: var(--ink-soft); line-height: 1.95; margin: 0 0 1.6rem; max-width: var(--read); }
-    .herbal-links { margin: 0; padding: 0; list-style: none; font-family: var(--sans); }
+    .herbal-links { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--line); }
     .herbal-links li {
-      padding: 0.6rem 0; border-bottom: 1px solid var(--line-soft);
+      padding: 0.75rem 0; border-bottom: 1px solid var(--line);
       font-size: 0.96rem; color: var(--ink-soft);
     }
-    .herbal-media img { width: 100%; height: auto; display: block; aspect-ratio: 3 / 4; object-fit: cover; }
+    .herbal-links a { font-weight: 600; color: var(--ink); text-decoration: none; }
+    .herbal-links a:hover { color: var(--accent); }
+    .herbal-media img { width: 100%; height: auto; display: block; aspect-ratio: 3 / 4; object-fit: cover; border-radius: var(--radius); }
     .herbal-checks {
       display: flex; flex-direction: column; gap: 0.45rem;
-      margin: 1.4rem 0 0; padding: 1rem 1.1rem;
-      background: var(--surface); border: 1px solid var(--line-soft); border-left: 3px solid var(--olive);
-      font-family: var(--sans); font-size: 0.95rem;
+      margin: 1.4rem 0 0; padding: 1.1rem 1.2rem;
+      background: var(--sunk); border-radius: var(--radius);
+      font-size: 0.95rem;
     }
-    .herbal-checks span { font-size: 0.78rem; font-weight: 700; letter-spacing: 0.08em; color: var(--olive); }
+    .herbal-checks span { font-size: 0.8rem; font-weight: 700; letter-spacing: 0.04em; color: var(--eyebrow); }
 
     /* ── 07 SIHO SPACE — 크기를 달리합니다 ──────────────── */
     .space { margin-block: 0 5.5rem; }
     .space-grid { display: grid; gap: 1rem; }
-    .space-big img { width: 100%; height: auto; display: block; aspect-ratio: 3 / 2; object-fit: cover; }
+    .space-big img { width: 100%; height: auto; display: block; aspect-ratio: 3 / 2; object-fit: cover; border-radius: var(--radius); }
     .space-big, .space-side figure { margin: 0; }
     .space-side { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
     .space-side img {
       width: 100%; height: auto; display: block;
-      aspect-ratio: var(--r); object-fit: cover;
+      aspect-ratio: var(--r); object-fit: cover; border-radius: var(--radius);
     }
-    .space figcaption {
-      margin-top: 0.45rem; font-family: var(--sans);
-      font-size: 0.84rem; color: var(--ink-soft);
-    }
+    .space figcaption { margin-top: 0.45rem; font-size: 0.84rem; color: var(--ink-soft); }
 
     /* ── 08 SIHO DISPENSARY ─────────────────────────────── */
     .dispensary {
-      margin: 0 calc(50% - 50vw) 5.5rem;
-      padding: 4rem max(var(--pad), calc(50vw - 38rem));
-      background: var(--sunk);
+      margin: 0 calc(50% - 50vw) 0;
+      padding: 4.5rem max(var(--pad), calc(50vw - 38rem));
+      background: var(--soft);
     }
     .dispensary h2 {
-      font-size: clamp(1.45rem, 3.6vw, 2rem); font-weight: 600;
-      letter-spacing: -0.03em; margin: 0 0 1.2rem;
+      font-size: clamp(1.5rem, 3vw, 2.2rem); font-weight: 600;
+      letter-spacing: -0.045em; margin: 0 0 1.2rem;
     }
     .disp-lead { color: var(--ink-soft); line-height: 1.95; margin: 0 0 2rem; max-width: var(--read); }
     .disp-stats { display: flex; gap: 3rem; flex-wrap: wrap; margin: 0 0 2rem; }
     .disp-stats div { margin: 0; }
-    .disp-stats dt {
-      font-family: var(--sans); font-size: 0.82rem; font-weight: 700;
-      letter-spacing: 0.08em; color: var(--olive); margin-bottom: 0.35rem;
-    }
+    .disp-stats dt { font-size: 0.84rem; font-weight: 600; color: var(--eyebrow); margin-bottom: 0.35rem; }
     .disp-stats dd {
-      margin: 0; font-family: var(--head);
-      font-size: clamp(2.2rem, 6vw, 3rem); font-weight: 600; line-height: 1;
+      margin: 0; font-size: clamp(2.2rem, 6vw, 3rem); font-weight: 600; line-height: 1;
+      letter-spacing: -0.04em;
     }
     .disp-stats dd em { font-size: 1rem; font-style: normal; margin-left: 0.2rem; font-weight: 400; }
-    .disp-stats dd.sm { font-size: 1.05rem; font-weight: 400; line-height: 1.6; }
-    .disp-labels {
-      margin: 0 0 1.5rem; padding: 0; list-style: none;
-      max-width: 26rem; font-family: var(--sans);
-    }
+    .disp-stats dd.sm { font-size: 1.05rem; font-weight: 400; line-height: 1.6; letter-spacing: -0.01em; }
+    .disp-labels { margin: 0 0 1.5rem; padding: 0; list-style: none; max-width: 26rem; }
     .disp-labels li {
       display: flex; justify-content: space-between; gap: 1rem;
       padding: 0.55rem 0; border-bottom: 1px solid var(--line);
       font-size: 0.96rem;
     }
     .disp-labels em { font-style: normal; color: var(--ink-soft); }
-    .disp-note { margin: 0; font-size: 0.9rem; color: var(--ink-soft); font-family: var(--sans); }
-    .disp-media img { width: 100%; height: auto; display: block; aspect-ratio: 3 / 2; object-fit: cover; margin-top: 2.5rem; }
-
-    /* ── 09 VISIT SIHO ──────────────────────────────────── */
-    /* ── 08-2 건강칼럼 ───────────────────────────────────── */
-    .home-col { margin-block: 0 5.5rem; }
-    .home-col-lead { max-width: var(--read); color: var(--ink-soft); line-height: 1.95; margin: 0 0 2rem; }
-    .home-col-grid {
-      list-style: none; margin: 0 0 1.5rem; padding: 0;
-      display: grid; grid-template-columns: 1fr; gap: 0;
-    }
-    .home-col-grid li { padding: 1rem 0; border-bottom: 1px solid var(--line-soft); }
-    @media (min-width: 34rem) {
-      .home-col-grid { grid-template-columns: 1fr 1fr; gap: 2rem 1.4rem; }
-      .home-col-grid li { padding: 0; border: 0; }
-    }
-    @media (min-width: 62rem) {
-      .home-col-grid { grid-template-columns: repeat(4, 1fr); }
-    }
+    .disp-note { margin: 0; font-size: 0.9rem; color: var(--ink-soft); }
+    .disp-media img { width: 100%; height: auto; display: block; aspect-ratio: 3 / 2; object-fit: cover; margin-top: 2.5rem; border-radius: var(--radius); }
     .disp-extra { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; margin-top: 0.6rem; }
-    .disp-extra img { width: 100%; height: auto; display: block; aspect-ratio: 4 / 3; object-fit: cover; }
+    .disp-extra img { width: 100%; height: auto; display: block; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--radius); }
 
-    .visit { margin-block: 0 3rem; }
-    .home-faq { margin: 0.5rem 0 3rem; }
+    /* ── 08-2 건강칼럼 — 베이지 띠, 글 목록 ──────────────── */
+    .home-col {
+      margin: 0 calc(50% - 50vw);
+      padding: 4.5rem max(var(--pad), calc(50vw - 38rem));
+      background: var(--sunk);
+      display: grid; gap: 2rem 4rem;
+    }
+    .home-col h2 { margin-bottom: 1rem; }
+    .home-col-lead { color: var(--ink-soft); line-height: 1.9; margin: 0 0 1.5rem; }
+    .home-col-more { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; margin: 0; }
+    .home-col-list { list-style: none; margin: 0; padding: 0; border-top: 1px solid #cfc2b1; }
+    .home-col-list li { border-bottom: 1px solid #cfc2b1; }
+    .home-col-list a {
+      display: grid; grid-template-columns: 1fr auto; gap: 0.2rem 1rem; align-items: center;
+      padding: 1.15rem 0.2rem; text-decoration: none; color: var(--ink);
+    }
+    .hc-cat { grid-column: 1; font-size: 0.8rem; font-weight: 600; color: var(--eyebrow); }
+    .hc-t { grid-column: 1; font-size: 1.05rem; font-weight: 600; letter-spacing: -0.03em; line-height: 1.5; }
+    .hc-arrow { grid-column: 2; grid-row: 1 / span 2; color: var(--accent); font-size: 1.1rem; transition: transform 0.15s; }
+    .home-col-list a:hover .hc-t { color: var(--accent); }
+    .home-col-list a:hover .hc-arrow { transform: translateX(3px); }
+
+    /* ── 08-3 예약 안내 + 자주 묻는 질문 — 짙은 갈색 띠 ──── */
+    .book {
+      margin: 0 calc(50% - 50vw) 5rem;
+      padding: 4.5rem max(var(--pad), calc(50vw - 38rem));
+      background: var(--cocoa-2); color: #e9dccb;
+      display: grid; gap: 3rem 4.5rem;
+    }
+    .book .eyebrow { color: var(--honey); }
+    .book .eyebrow::before { background: var(--honey); }
+    .book h2 { color: #fff8f0; }
+    .book-list { list-style: none; margin: 0; padding: 0; border-top: 1px solid rgb(255 255 255 / 0.16); }
+    .book-list li { border-bottom: 1px solid rgb(255 255 255 / 0.16); }
+    .book-list a {
+      display: grid; grid-template-columns: auto 1fr auto; gap: 1rem; align-items: center;
+      padding: 1.1rem 0.2rem; color: #fff8f0; text-decoration: none;
+    }
+    .book-ico { color: var(--honey); display: flex; }
+    .book-t strong { display: block; font-size: 1.04rem; font-weight: 600; letter-spacing: -0.03em; }
+    .book-t small { display: block; font-size: 0.84rem; color: #cdb9a4; margin-top: 0.1rem; }
+    .book-arrow { color: var(--honey); font-size: 1.1rem; transition: transform 0.15s; }
+    .book-list a:hover strong { color: var(--honey); }
+    .book-list a:hover .book-arrow { transform: translateX(3px); }
+
     .home-faq h3 { font-size: 1.15rem; margin: 0 0 0.9rem; }
-    .home-faq-list { border-top: 1px solid var(--line); }
-    .home-faq details { border-bottom: 1px solid var(--line); }
+    .book .home-faq h3 { color: #fff8f0; margin-top: 0.3rem; }
+    .home-faq-list { border-top: 1px solid rgb(255 255 255 / 0.16); }
+    .home-faq details { border-bottom: 1px solid rgb(255 255 255 / 0.16); }
     .home-faq summary {
       display: flex; justify-content: space-between; align-items: baseline; gap: 1rem;
-      padding: 1rem 0.15rem; font-weight: 600; cursor: pointer; list-style: none;
+      padding: 1.05rem 0.15rem; font-weight: 600; cursor: pointer; list-style: none;
+      color: #fff8f0; letter-spacing: -0.025em;
     }
     .home-faq summary::-webkit-details-marker { display: none; }
-    .home-faq summary::after { content: '+'; flex: none; color: var(--accent); font-weight: 400; font-size: 1.2rem; line-height: 1; }
+    .home-faq summary::after { content: '+'; flex: none; color: var(--honey); font-weight: 300; font-size: 1.4rem; line-height: 1; }
     .home-faq details[open] summary::after { content: '−'; }
-    .home-faq summary:hover { color: var(--accent); }
-    .home-faq-a { padding: 0 0.15rem 1.1rem; color: var(--ink-soft); font-size: 0.96rem; line-height: 1.9; }
+    .home-faq summary:hover { color: var(--honey); }
+    .home-faq-a { padding: 0 0.15rem 1.1rem; color: #e3d3c0; font-size: 0.95rem; line-height: 1.9; }
     .home-faq-a :global(p) { margin: 0 0 0.7rem; }
     .home-faq-a :global(p:last-child) { margin-bottom: 0; }
-    .home-faq-a :global(strong) { color: var(--ink); }
-    .visit-grid { display: grid; gap: 2.5rem; }
+    .home-faq-a :global(strong) { color: #fff8f0; }
+    .home-faq-a :global(a) { color: var(--honey); }
+    .book .more { margin: 1.2rem 0 0; }
+    .book .more a.arrow { color: #fff8f0; }
+    .book .more a.arrow::after { color: var(--honey); }
+
+    /* ── 09 VISIT SIHO ──────────────────────────────────── */
+    .visit { margin-block: 0 3rem; }
+    .visit-grid { display: grid; gap: 2.5rem; margin-bottom: 3rem; }
     .visit h3 { font-size: 1.15rem; font-weight: 600; margin: 0 0 1rem; }
-    .hours-plain { list-style: none; margin: 0 0 1rem; padding: 0; font-family: var(--sans); }
+    .hours-plain { list-style: none; margin: 0 0 1rem; padding: 0; border-top: 1px solid var(--line); }
     .hours-plain li {
       display: flex; gap: 1rem; align-items: baseline;
-      padding: 0.55rem 0.6rem; border-bottom: 1px solid var(--line-soft);
+      padding: 0.6rem 0.6rem; border-bottom: 1px solid var(--line-soft);
       font-size: 0.96rem;
     }
     .hours-plain .d { min-width: 4.5rem; font-weight: 600; }
     .hours-plain .t { color: var(--ink-soft); }
     .hours-plain em { font-style: normal; margin-left: 0.5rem; font-size: 0.88rem; }
-    .fine { font-size: 0.9rem; line-height: 1.85; color: var(--ink-soft); margin: 0 0 0.8rem; font-family: var(--sans); }
+    .fine { font-size: 0.9rem; line-height: 1.85; color: var(--ink-soft); margin: 0 0 0.8rem; }
     .visit-cta { margin: 0 0 0.8rem; }
     .treat-list { margin-top: 3rem; }
 
     /* ── 넓은 화면 ──────────────────────────────────────── */
+    @media (min-width: 46rem) {
+      .fields ul { grid-template-columns: repeat(4, 1fr); }
+      .fields li, .fields li:nth-child(odd) {
+        padding: 1.7rem 1.6rem 1.8rem; border-bottom: 0; border-right: 1px solid var(--line-soft);
+      }
+      .fields li:first-child { padding-left: 0; }
+      .fields li:last-child { border-right: 0; padding-right: 0; }
+    }
     @media (min-width: 62rem) {
       .hero {
-        margin-inline: calc(50% - 50vw);
-        padding-left: max(var(--pad), calc(50vw - 38rem));
-        display: grid; grid-template-columns: minmax(0, 27rem) 1fr;
-        gap: 3.5rem; align-items: center;
+        align-items: center;
+        padding: 5rem max(6rem, calc(50vw - 38rem));
+        min-height: clamp(34rem, 78vh, 46rem);
       }
-      .hero-text { margin: 0; max-width: none; }
-      .hero-media { margin: 0; }
-      .hero-media img {
-        aspect-ratio: auto; height: clamp(26rem, 72vh, 38rem);
+      .hero.has-photo::before {
+        background: linear-gradient(90deg, rgb(35 22 15 / 0.86) 0%, rgb(35 22 15 / 0.62) 38%, rgb(35 22 15 / 0.08) 75%);
       }
-      .precision {
-        display: grid; grid-template-columns: 1fr 1fr;
-        gap: 3.5rem; align-items: center;
-      }
-      .precision-media { margin: 0; }
-      .precision-media img { aspect-ratio: 4 / 5; }
-      .care-row { grid-template-columns: 1fr 1fr; gap: 3rem; }
+      .hero-bg { object-position: 70% 40%; }
+      .fields, .home-col, .book, .dispensary { padding-inline: max(6rem, calc(50vw - 38rem)); }
+      .split { grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); }
+      .philo { margin-inline: calc(50% - 50vw); padding-inline: max(6rem, calc(50vw - 38rem)); border-top: 0; padding-top: 0; }
+      .precision { display: grid; grid-template-columns: 1fr 1fr; align-items: stretch; }
+      .precision-media img { aspect-ratio: auto; height: 100%; min-height: 30rem; }
+      .precision-inner { padding: 5rem max(6rem, calc(50vw - 38rem)) 5rem 4.5rem; align-self: center; }
+      .care-row { grid-template-columns: 1fr 1fr; gap: 3.5rem; }
       .care-row.flip .care-media { order: 2; }
-      .care-row.no-photo { grid-template-columns: 1fr; }
       .docs-grid { grid-template-columns: 1fr 1fr; gap: 3.5rem; }
+      .doc { grid-template-columns: 13rem 1fr; }
+      .doc img { grid-row: 1 / span 4; margin: 0; }
       .herbal {
         margin-inline: calc(50% - 50vw);
-        padding-inline: max(var(--pad), calc(50vw - 38rem));
-        display: grid; grid-template-columns: 1fr 18rem; gap: 3.5rem;
+        padding-inline: max(6rem, calc(50vw - 38rem));
+        display: grid; grid-template-columns: 1fr 20rem; gap: 4rem;
         align-items: center;
       }
       .space-grid { grid-template-columns: 1.25fr 1fr; align-items: start; }
       .space-big img { aspect-ratio: 4 / 5; }
-      .dispensary { display: grid; grid-template-columns: 1fr 1fr; gap: 3.5rem; align-items: center; }
+      .dispensary { display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; align-items: center; }
       .disp-media img { margin-top: 0; aspect-ratio: 4 / 5; }
+      .home-col { grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr); align-items: start; }
+      .book { grid-template-columns: 1fr 1fr; align-items: start; }
       .visit-grid { grid-template-columns: 1fr 1fr; gap: 4rem; }
     }
   </style>

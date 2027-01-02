@@ -121,21 +121,85 @@ const breadcrumbLd =
 
 const allLd = [clinicLd, ...breadcrumbLd, ...jsonLd];
 
-// 주 메뉴. 현재 경로로 시작하면 활성 표시합니다.
-const nav = [
-  { href: '/treatments/', label: '진료 안내' },
-  { href: '/autonomic/', label: '자율신경' },
-  { href: '/digestion/', label: '소화' },
-  { href: '/rhinitis/', label: '비염' },
-  { href: '/student-care/', label: '수험생' },
-  { href: '/skin-care/', label: '피부미용' },
-  { href: '/columns/', label: '건강칼럼' },
-  { href: '/doctors/', label: '의료진' },
-  { href: '/contact/', label: '오시는 길' },
+// 주 메뉴 — 묶음 여섯 개. PC 에서는 마우스를 올리거나 Tab 으로 들어가면
+// 펼쳐지고, 모바일에서는 '메뉴' 버튼으로 엽니다. 묶음 이름(top)은 그 묶음의
+// 대표 페이지로 가는 링크라 스크립트가 없어도 모든 페이지에 닿습니다.
+// 메뉴에 페이지를 더하려면 items 에 한 줄 넣으세요.
+const nav: { label: string; href: string; items: { href: string; label: string }[] }[] = [
+  {
+    label: '시호 이야기',
+    href: '/doctors/',
+    items: [
+      { href: '/doctors/', label: '의료진 소개' },
+      { href: '/story/', label: '시호는 무슨 뜻인가요?' },
+      { href: '/contact/', label: '진료시간 · 오시는 길' },
+      { href: '/faq/', label: '자주 묻는 질문' },
+    ],
+  },
+  {
+    label: '통증 · 체형',
+    href: '/pain/',
+    items: [
+      { href: '/pain/', label: '관절 · 근육 통증' },
+      { href: '/car-accident/', label: '교통사고' },
+      { href: '/posture/', label: '체형교정' },
+      { href: '/treatments/chuna/', label: '추나요법' },
+      { href: '/treatments/yakchim/', label: '약침 · 초음파약침' },
+      { href: '/treatments/dochim/', label: '도침치료' },
+    ],
+  },
+  {
+    label: '자율신경 · 여성',
+    href: '/autonomic/',
+    items: [
+      { href: '/autonomic/', label: '자율신경 · 번아웃' },
+      { href: '/digestion/', label: '소화 · 속편안 클리닉' },
+      { href: '/menstrual-pain/', label: '월경통 · PMS' },
+      { href: '/menopause/', label: '갱년기' },
+      { href: '/diet/', label: '한방 다이어트' },
+    ],
+  },
+  {
+    label: '아이 · 수험생',
+    href: '/pediatrics/',
+    items: [
+      { href: '/pediatrics/', label: '소아 진료' },
+      { href: '/rhinitis/', label: '비염 · 코편안 클리닉' },
+      { href: '/student-care/', label: '수험생 클리닉' },
+      { href: '/student-care/herbal-medicine/', label: '수험생 보약' },
+    ],
+  },
+  {
+    label: '한약 · 피부',
+    href: '/treatments/',
+    items: [
+      { href: '/gongjindan/', label: '공진단 · 경옥고' },
+      { href: '/bopyego/', label: '보폐고' },
+      { href: '/insurance-herbs/', label: '보험한약' },
+      { href: '/chuppyak/', label: '첩약 건강보험' },
+      { href: '/skin-care/', label: '피부미용' },
+      { href: '/facial-maeseon/', label: '안면매선' },
+      { href: '/treatments/', label: '전체 진료 안내' },
+    ],
+  },
+  { label: '건강칼럼', href: '/columns/', items: [] },
 ];
 const path = Astro.url.pathname;
 const isCurrent = (href: string) =>
   href === '/' ? path === '/' : path === href || path.startsWith(href);
+const groupCurrent = (g: (typeof nav)[number]) =>
+  g.items.length ? g.items.some((i) => isCurrent(i.href)) : isCurrent(g.href);
+
+// 헤더 오른쪽 아이콘. 카카오톡·네이버 표시는 공식 채널로 가는 링크라 각
+// 서비스의 색을 씁니다.
+const hIcon = {
+  phone:
+    '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8.6 4.8 6.4 5.6c-1 .4-1.5 1.5-1.2 2.5 1.7 5.3 5.5 9.1 10.7 10.7 1 .3 2.1-.2 2.5-1.2l.8-2.2-3.6-1.9-1.6 1.6c-2.1-1-3.8-2.7-4.8-4.8l1.6-1.6z"/></svg>',
+  kakao:
+    '<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><rect width="24" height="24" rx="6" fill="#FEE500"/><path d="M12 5.6c-3.9 0-7 2.4-7 5.4 0 1.9 1.3 3.6 3.2 4.6l-.7 2.6c-.1.3.2.5.4.3l3-2c.4 0 .7.1 1.1.1 3.9 0 7-2.4 7-5.5S15.9 5.6 12 5.6z" fill="#3A1D1D"/></svg>',
+  naver:
+    '<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><rect width="24" height="24" rx="6" fill="#03C75A"/><path d="M13.6 12.4 10.2 7.5H7.5v9h2.9v-4.9l3.4 4.9h2.7v-9h-2.9z" fill="#fff"/></svg>',
+};
 ---
 <!doctype html>
 <html lang="ko">
@@ -176,19 +240,17 @@ const isCurrent = (href: string) =>
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="sitemap" href="/sitemap-index.xml" />
     {/*
-      본문·제목 모두 Noto Sans KR 한 벌을 씁니다(SIL OFL, 상업적 사용 무료).
-      wght@400..800 은 가변 폰트 한 벌로 400~800 굵기를 모두 담습니다.
-      굵기를 400;500;600;700;800 처럼 나열하면 @font-face 가 124개에서
-      620개로 늘어 내려받는 파일이 다섯 배가 됩니다. 한글 폰트는 용량이
-      커서 이 차이가 모바일 첫 화면 속도에 그대로 나타납니다.
-      gstatic 의 preconnect 에는 crossorigin 이 있어야 합니다(폰트 파일은
-      CORS 로 받습니다). 빠지면 연결을 두 번 맺어 오히려 느려집니다.
+      본문·제목 모두 Pretendard 가변 폰트 한 벌(SIL OFL 1.1, 상업적 사용 무료).
+      dynamic-subset 은 한글을 유니코드 범위로 잘라 둔 것이라, 화면에 나온
+      글자 묶음만 내려받습니다. 굵기도 가변 한 벌(45~920)에 모두 들어
+      있습니다. 버전(@v1.3.9)을 고정해 두어 글꼴이 저절로 바뀌지 않습니다.
+      preconnect 에는 crossorigin 이 있어야 합니다(폰트 파일은 CORS 로 받습니다).
     */}
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <script is:inline>document.documentElement.classList.add('js')</script>
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
     <link
       rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400..800&family=Noto+Serif+KR:wght@500..700&display=swap"
+      href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"
     />
     {allLd.map((ld) => (
       <script type="application/ld+json" set:html={JSON.stringify(ld)} />
@@ -214,20 +276,72 @@ const isCurrent = (href: string) =>
             <span class="brand-en">SIHO Korean Medicine Clinic</span>
           </span>
         </a>
-        <a class="header-cta" href={clinic.links.naverBooking}>예약하기</a>
+
+        <nav class="gnav" id="gnav" aria-label="주 메뉴">
+          <ul class="gnav-list">
+            {nav.map((g) => (
+              <li class={`gnav-item${g.items.length ? ' has-sub' : ''}`}>
+                <a
+                  class="gnav-top"
+                  href={g.href}
+                  aria-current={groupCurrent(g) ? 'page' : undefined}
+                >
+                  {g.label}
+                </a>
+                {g.items.length > 0 && (
+                  <ul class="gnav-sub">
+                    {g.items.map((i) => (
+                      <li>
+                        <a href={i.href} aria-current={isCurrent(i.href) ? 'page' : undefined}>
+                          {i.label}
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </li>
+            ))}
+          </ul>
+          <p class="gnav-contact">
+            <a href={`tel:${clinic.phone}`}>전화 {clinic.phone}</a>
+            <a href={clinic.links.naverBooking}>네이버 예약</a>
+            <a href={clinic.links.kakaoChannel}>카카오톡 문의</a>
+          </p>
+        </nav>
+
+        <div class="h-icons">
+          <a class="h-ico h-tel" href={`tel:${clinic.phone}`} aria-label={`전화 ${clinic.phone}`}>
+            <Fragment set:html={hIcon.phone} />
+            <span class="h-tel-num">{clinic.phone}</span>
+          </a>
+          <a class="h-ico" href={clinic.links.kakaoChannel} aria-label="카카오톡 문의">
+            <Fragment set:html={hIcon.kakao} />
+          </a>
+          <a class="h-ico" href={clinic.links.naverBooking} aria-label="네이버 예약">
+            <Fragment set:html={hIcon.naver} />
+          </a>
+        </div>
+        <button class="menu-btn" type="button" aria-controls="gnav" aria-expanded="false">
+          <span class="menu-lines" aria-hidden="true"></span>
+          <span class="menu-t">메뉴</span>
+        </button>
       </div>
-      <nav aria-label="주 메뉴">
-        <ul>
-          {nav.map((n) => (
-            <li>
-              <a href={n.href} aria-current={isCurrent(n.href) ? 'page' : undefined}>
-                {n.label}
-              </a>
-            </li>
-          ))}
-        </ul>
-      </nav>
     </header>
+    <script>
+      // 모바일 메뉴 열고 닫기. 스크립트가 없으면 메뉴가 펼친 채로 보입니다.
+      const btn = document.querySelector<HTMLButtonElement>('.menu-btn');
+      const header = document.querySelector('.site-header');
+      btn?.addEventListener('click', () => {
+        const open = btn.getAttribute('aria-expanded') !== 'true';
+        btn.setAttribute('aria-expanded', String(open));
+        header?.classList.toggle('nav-open', open);
+        document.documentElement.classList.toggle('nav-lock', open);
+      });
+      // 스크롤하면 헤더 아래에 옅은 그림자
+      const onScroll = () => header?.classList.toggle('is-scrolled', window.scrollY > 8);
+      addEventListener('scroll', onScroll, { passive: true });
+      onScroll();
+    </script>
 
     <main id="main">
       <slot />
@@ -243,6 +357,11 @@ const isCurrent = (href: string) =>
 
     <footer class="site-footer">
       <div class="footer-grid">
+        <div class="footer-brand">
+          <p class="footer-name">{clinic.name}</p>
+          <p>{clinic.address.full}</p>
+          <p>전화 <a href={`tel:${clinic.phone}`}>{clinic.phone}</a></p>
+        </div>
         <div class="footer-col">
           <p class="footer-h">진료</p>
           <ul>
@@ -283,8 +402,6 @@ const isCurrent = (href: string) =>
       </div>
 
       <div class="footer-base">
-        <p class="footer-name">{clinic.name}</p>
-        <p>{clinic.address.full}</p>
         <p class="footer-actions">
           <a href={`tel:${clinic.phone}`}>전화 {clinic.phone}</a>
           <a href={clinic.links.naverBooking}>네이버 예약</a>
@@ -296,6 +413,11 @@ const isCurrent = (href: string) =>
           <a href={`tel:${clinic.phoneAi}`}>전화</a>)</span>
           {clinic.aiDeskStage && <span class="badge-stage">{clinic.aiDeskStage}</span>}
         </p>
+        <p class="footer-notice">
+          이곳의 건강 정보는 증상을 이해하는 데 도움을 드리기 위한 자료이며, 진료를
+          대신하지 않습니다. {clinic.medicalNotice}
+        </p>
+        <p class="footer-notice">© {new Date().getFullYear()} {clinic.name}</p>
       </div>
     </footer>
 
@@ -303,37 +425,42 @@ const isCurrent = (href: string) =>
 
     <style is:global>
       :root {
-        /* 색 — 2026-10 리뉴얼.
-           바탕을 차가운 녹회색에서 Warm Ivory 로 옮겼습니다. 포인트색은
-           「시호 꽃의 짙은 황금빛」을 그대로 둡니다(원장 결정). 올리브를
-           큰 면적에 쓰지 않습니다. */
-        --paper: #f7f5ef; /* Warm Ivory — 화면의 약 70% */
-        --surface: #ffffff;
-        --sunk: #eae5da; /* Soft Beige — 띠 배경 */
-        --ink: #292b28; /* Deep Charcoal */
-        --ink-soft: #63655f;
-        --line: #ddd7c9;
-        --line-soft: #e8e3d7;
-        --accent: #8a6018; /* 시호 꽃의 짙은 황금빛 */
-        --accent-ink: #6d4a10;
-        --olive: #747b62; /* 작은 라벨·얇은 선에만. 배경으로 쓰지 않습니다 */
+        /* 색 — 2027-01 리뉴얼. 따뜻한 아이보리 바탕에 짙은 갈색 글자,
+           포인트는 구운 갈색과 꿀빛 금색입니다. 어두운 띠(--cocoa)는
+           사진과 나란히 놓는 강조 구역에만 씁니다. */
+        --paper: #faf9f5; /* 바탕 */
+        --surface: #fffefa; /* 카드 */
+        --sunk: #f1ebe2; /* 옅은 띠 */
+        --soft: #f6f2ec; /* 더 옅은 띠 */
+        --ink: #34271f; /* 글자 */
+        --ink-soft: #66584e;
+        --line: #d9d2c7;
+        --line-soft: #e7e0d5;
+        --accent: #805737; /* 링크·강조 */
+        --accent-ink: #5e3f27;
+        --primary: #452d20; /* 주 버튼 */
+        --primary-ink: #2f211a;
+        --olive: #ac8056; /* 작은 라벨의 점·얇은 선 (이름은 예전 그대로) */
+        --eyebrow: #89603b; /* 섹션 위 작은 라벨 글자 */
+        --cocoa: #342017; /* 어두운 강조 띠 */
+        --cocoa-2: #503b2e; /* 예약 안내 띠 */
+        --honey: #dfbb91; /* 어두운 띠 위의 라벨 */
+        --foot: #2f211a; /* 꼬리말 */
+        --radius: 8px;
 
-        /* 폰트 — 본문과 제목이 같은 글꼴 한 벌을 씁니다.
-           ⚠ --head 는 '제목용' 자리입니다. 지금은 본문과 같지만, 나중에
-              제목만 다른 글꼴로 바꾸고 싶을 때 여기 한 줄만 고치면
-              20곳에 한꺼번에 반영됩니다. */
-        --sans: 'Noto Sans KR', -apple-system, BlinkMacSystemFont,
-          'Apple SD Gothic Neo', sans-serif;
-        /* 제목은 세리프. 본문과 기능 UI 는 산세리프 그대로입니다.
-           구글 폰트가 한글을 유니코드 범위로 잘라 보내므로 화면에 나온
-           글자 묶음만 내려받습니다. */
-        --head: 'Noto Serif KR', var(--sans);
+        /* 폰트 — 본문과 제목이 같은 글꼴 한 벌(Pretendard)을 씁니다.
+           ⚠ --head 는 '제목용' 자리입니다. 제목만 다른 글꼴로 바꾸고
+              싶을 때 여기 한 줄만 고치면 됩니다. */
+        --sans: 'Pretendard Variable', Pretendard, -apple-system,
+          BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+        --head: var(--sans);
 
         /* 레이아웃 — 헤더·본문·푸터가 같은 폭과 여백을 씁니다 */
         --w: 52rem;
+        --shell: 76rem; /* 헤더·꼬리말·홈의 넓은 칸 */
         --pad: 1.25rem;
         --read: 34rem; /* 본문 문단 최대 폭 */
-        --header-h: 7.5rem;
+        --header-h: 4.6rem;
       }
 
       * { box-sizing: border-box; }
@@ -347,18 +474,19 @@ const isCurrent = (href: string) =>
         background: var(--paper);
         color: var(--ink);
         font-family: var(--sans);
-        line-height: 1.75;
+        line-height: 1.8;
+        letter-spacing: -0.012em;
         word-break: keep-all;
         overflow-wrap: break-word;
         -webkit-font-smoothing: antialiased;
       }
       :target { scroll-margin-top: calc(var(--header-h) + 1rem); }
 
-      /* 산세리프는 명조보다 글자가 벌어 보여 자간을 조금 좁힙니다. */
-      h1, h2, h3 { font-family: var(--head); line-height: 1.4; letter-spacing: -0.02em; }
-      h1 { font-size: 1.95rem; margin: 0 0 1rem; font-weight: 800; }
-      h2 { font-size: 1.32rem; margin: 2.5rem 0 0.75rem; }
-      h3 { font-size: 1.08rem; }
+      /* 제목은 자간을 좁혀 단단하게 — 굵기는 600 안팎 */
+      h1, h2, h3 { font-family: var(--head); line-height: 1.42; letter-spacing: -0.035em; font-weight: 600; }
+      h1 { font-size: 2rem; margin: 0 0 1rem; font-weight: 650; letter-spacing: -0.045em; }
+      h2 { font-size: 1.42rem; margin: 2.6rem 0 0.8rem; }
+      h3 { font-size: 1.1rem; letter-spacing: -0.025em; }
       p { overflow-wrap: break-word; }
 
       a { color: var(--ink); text-decoration-color: var(--line); text-underline-offset: 3px; }
@@ -367,84 +495,135 @@ const isCurrent = (href: string) =>
 
       .skip {
         position: absolute; left: -9999px;
-        background: var(--accent); color: #fff;
+        background: var(--primary); color: #fff;
         padding: 0.6rem 1rem; z-index: 100; text-decoration: none;
       }
       .skip:focus { left: 1rem; top: 1rem; }
 
-      /* ── 헤더 ─────────────────────────────────────────────── */
+      /* ── 헤더 ─────────────────────────────────────────────
+         로고 왼쪽 · 메뉴 가운데 · 연락 아이콘 오른쪽 한 줄.
+         좁은 화면(62rem 미만)에서는 메뉴가 '메뉴' 버튼 속으로 들어갑니다. */
       .site-header {
-        position: sticky; top: 0; z-index: 20;
-        background: var(--paper); /* color-mix 미지원 브라우저 대비 */
-        background: color-mix(in srgb, var(--paper) 88%, transparent);
-        backdrop-filter: saturate(1.4) blur(10px);
-        border-bottom: 1px solid var(--line);
+        position: sticky; top: 0; z-index: 40;
+        background: var(--paper);
+        transition: box-shadow 0.2s ease;
       }
-      @supports not (backdrop-filter: blur(1px)) {
-        .site-header { background: var(--paper); }
-      }
+      .site-header.is-scrolled { box-shadow: 0 6px 24px rgb(52 39 31 / 0.06); }
       .header-inner {
-        max-width: var(--w); margin: 0 auto;
-        padding: 1rem var(--pad) 0.75rem;
-        display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+        max-width: var(--shell); margin: 0 auto;
+        padding: 0 var(--pad);
+        height: var(--header-h);
+        display: flex; align-items: center; gap: 1.5rem;
       }
       .brand {
         display: flex; align-items: center; gap: 0.55rem;
-        min-width: 0;
-        text-decoration: none; line-height: 1.25;
+        min-width: 0; flex: none;
+        text-decoration: none; line-height: 1.2;
       }
-      /* 글자 두 줄(1.28rem + 0.68rem)과 같은 높이라 헤더가 커지지 않습니다. */
       .brand-mark { flex: none; width: 2.35rem; height: 2.35rem; }
       .brand-text { min-width: 0; }
       .brand-ko {
         display: block;
-        /* 로고 글자는 브랜드 마크라 세리프로 바꾸지 않습니다 */
-        font-family: var(--sans); font-weight: 800; font-size: 1.28rem;
-        letter-spacing: -0.03em;
+        font-family: var(--sans); font-weight: 750; font-size: 1.3rem;
+        letter-spacing: -0.04em; color: var(--ink);
       }
       .brand-en {
-        display: block; font-size: 0.68rem; color: var(--ink-soft);
-        letter-spacing: 0.06em; text-transform: uppercase;
+        display: block; font-size: 0.6rem; color: var(--ink-soft);
+        letter-spacing: 0.08em; text-transform: uppercase; font-weight: 600;
       }
-      .header-cta {
-        flex: none;
-        padding: 0.5rem 1.05rem;
-        background: var(--accent); color: #fff;
-        font-size: 0.9rem; font-weight: 600; text-decoration: none;
-        border-radius: 999px;
-        transition: background-color 0.15s ease;
-      }
-      .header-cta:hover { background: var(--accent-ink); color: #fff; }
 
-      .site-header nav {
-        max-width: var(--w); margin: 0 auto;
-        padding: 0 var(--pad) 0.7rem;
-        overflow-x: auto;
-        scrollbar-width: none;
-        -webkit-overflow-scrolling: touch;
-        overscroll-behavior-x: contain;
+      .gnav { flex: 1; min-width: 0; }
+      .gnav-list { display: flex; justify-content: center; gap: 0.2rem; margin: 0; padding: 0; list-style: none; }
+      .gnav-item { position: relative; }
+      .gnav-top {
+        display: block; padding: 0.55rem 0.85rem;
+        font-size: 1rem; font-weight: 500; letter-spacing: -0.02em;
+        color: var(--ink); text-decoration: none; white-space: nowrap;
       }
-      .site-header nav::-webkit-scrollbar { display: none; }
-      .site-header nav {
-        mask-image: linear-gradient(to right, #000 0, #000 calc(100% - 1.5rem), transparent 100%);
+      .gnav-top:hover, .gnav-item:focus-within > .gnav-top { color: var(--accent); }
+      .gnav-top[aria-current='page'] { color: var(--accent); font-weight: 650; }
+      .gnav-sub {
+        position: absolute; left: 50%; top: 100%;
+        min-width: 12.5rem; margin: 0; padding: 0.6rem 0;
+        list-style: none;
+        background: var(--surface);
+        border: 1px solid var(--line-soft); border-radius: var(--radius);
+        box-shadow: 0 14px 34px rgb(52 39 31 / 0.1);
+        opacity: 0; visibility: hidden;
+        transform: translate(-50%, 6px);
+        transition: opacity 0.15s ease, transform 0.15s ease, visibility 0.15s;
       }
-      @media (min-width: 46rem) {
-        .site-header nav { mask-image: none; }
+      .gnav-item:hover > .gnav-sub,
+      .gnav-item:focus-within > .gnav-sub { opacity: 1; visibility: visible; transform: translate(-50%, 0); }
+      .gnav-sub a {
+        display: block; padding: 0.45rem 1.15rem;
+        font-size: 0.92rem; color: var(--ink-soft); text-decoration: none; white-space: nowrap;
       }
-      .site-header nav ul {
-        display: flex; gap: 1.15rem;
-        margin: 0; padding: 0; list-style: none;
-        white-space: nowrap;
-      }
-      .site-header nav a {
-        display: block; padding: 0.3rem 0;
-        font-size: 0.92rem; color: var(--ink-soft); text-decoration: none;
-        border-bottom: 2px solid transparent;
-      }
-      .site-header nav a:hover { color: var(--ink); }
-      .site-header nav a[aria-current='page'] {
-        color: var(--ink); font-weight: 600;
-        border-bottom-color: var(--accent);
+      .gnav-sub a:hover, .gnav-sub a[aria-current='page'] { color: var(--accent); background: var(--soft); }
+      .gnav-contact { display: none; }
+
+      .h-icons { display: flex; align-items: center; gap: 0.7rem; flex: none; }
+      .h-ico { display: inline-flex; align-items: center; gap: 0.4rem; color: var(--ink); text-decoration: none; }
+      .h-ico svg { display: block; }
+      .h-ico:hover { color: var(--accent); }
+      .h-tel-num { font-size: 0.95rem; font-weight: 600; letter-spacing: -0.01em; }
+      @media (max-width: 80rem) { .h-tel-num { display: none; } }
+
+      .menu-btn { display: none; }
+
+      @media (max-width: 61.99rem) {
+        .header-inner { gap: 0.75rem; justify-content: space-between; }
+        .h-icons { display: none; }
+        .menu-btn {
+          display: inline-flex; align-items: center; gap: 0.45rem;
+          padding: 0.5rem 0.1rem 0.5rem 0.5rem; margin-left: auto;
+          background: none; border: 0; cursor: pointer;
+          font: inherit; font-size: 0.92rem; font-weight: 600; color: var(--ink);
+        }
+        .menu-lines, .menu-lines::before, .menu-lines::after {
+          display: block; width: 1.2rem; height: 1.5px; background: currentColor;
+          border-radius: 1px; transition: transform 0.2s ease, opacity 0.2s ease;
+        }
+        .menu-lines { position: relative; }
+        .menu-lines::before, .menu-lines::after { content: ''; position: absolute; left: 0; }
+        .menu-lines::before { top: -6px; }
+        .menu-lines::after { top: 6px; }
+        .nav-open .menu-lines { background: transparent; }
+        .nav-open .menu-lines::before { transform: translateY(6px) rotate(45deg); }
+        .nav-open .menu-lines::after { transform: translateY(-6px) rotate(-45deg); }
+
+        /* 메뉴 판 — 헤더 아래 화면 전체 */
+        .gnav {
+          position: fixed; inset: var(--header-h) 0 0 0; z-index: 39;
+          overflow-y: auto; overscroll-behavior: contain;
+          padding: 0.5rem var(--pad) calc(6rem + env(safe-area-inset-bottom, 0px));
+          background: var(--paper);
+          border-top: 1px solid var(--line-soft);
+        }
+        html.js .gnav { display: none; }
+        html.js .nav-open .gnav { display: block; }
+        html:not(.js) .gnav { position: static; padding-bottom: 1rem; }
+        html.nav-lock { overflow: hidden; }
+        .gnav-list { display: block; }
+        .gnav-item { border-bottom: 1px solid var(--line-soft); padding: 0.4rem 0 0.7rem; }
+        .gnav-top { padding: 0.6rem 0 0.25rem; font-size: 1.08rem; font-weight: 650; }
+        .gnav-sub {
+          position: static; opacity: 1; visibility: visible; transform: none;
+          min-width: 0; padding: 0; border: 0; box-shadow: none; background: none;
+          display: grid; grid-template-columns: 1fr 1fr; gap: 0 0.8rem;
+        }
+        .gnav-sub a { padding: 0.35rem 0; white-space: normal; font-size: 0.95rem; }
+        .gnav-sub a:hover, .gnav-sub a[aria-current='page'] { background: none; }
+        .gnav-contact {
+          display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 1.2rem 0 0;
+        }
+        .gnav-contact a {
+          flex: 1 1 auto; text-align: center;
+          padding: 0.7rem 0.8rem; border: 1px solid var(--line); border-radius: var(--radius);
+          font-size: 0.92rem; font-weight: 600; text-decoration: none; color: var(--ink);
+          background: var(--surface);
+        }
+        .gnav-contact a:first-child { flex-basis: 100%; background: var(--primary); border-color: var(--primary); color: #fff; }
       }
 
       /* 가로 스크롤은 여기서 막습니다. main 에 걸면 .band 나 홈의 풀블리드
@@ -462,18 +641,25 @@ const isCurrent = (href: string) =>
       .lead { font-size: 1.06rem; color: var(--ink-soft); max-width: var(--read); }
       .note { font-size: 0.94rem; color: var(--ink-soft); max-width: var(--read); }
       .rule { border: 0; border-top: 1px solid var(--line); margin: 2.5rem 0; }
+      /* 섹션 위 작은 라벨 — 금색 점 + 갈색 글자 */
       .eyebrow {
-        margin: 0 0 0.7rem;
-        font-size: 0.78rem; font-weight: 700;
-        letter-spacing: 0.14em; color: var(--accent);
+        display: flex; align-items: center; gap: 0.55rem;
+        margin: 0 0 0.8rem;
+        font-size: 0.86rem; font-weight: 600;
+        letter-spacing: 0.02em; color: var(--eyebrow);
         text-transform: none;
+      }
+      .eyebrow::before {
+        content: ''; flex: none; width: 5px; height: 5px;
+        border-radius: 50%; background: var(--olive);
       }
       .statement {
         max-width: var(--read);
         margin: 1.75rem 0 0;
         padding: 0.1rem 0 0.1rem 1.15rem;
-        border-left: 3px solid var(--accent);
-        font-family: var(--head); font-size: 1.1rem; line-height: 1.7;
+        border-left: 3px solid var(--olive);
+        font-family: var(--head); font-size: 1.12rem; line-height: 1.7;
+        font-weight: 500; letter-spacing: -0.025em;
       }
 
       /* ── 랜딩 페이지 공통 구조 ────────────────────────────── */
@@ -499,18 +685,18 @@ const isCurrent = (href: string) =>
       .cta-row { display: flex; flex-wrap: wrap; gap: 0.6rem; margin: 1.75rem 0 0.75rem; }
       .cta {
         display: inline-block;
-        padding: 0.8rem 1.65rem;
-        background: var(--accent); color: #fff;
-        font-weight: 600; text-decoration: none;
-        border-radius: 999px;
+        padding: 0.8rem 1.6rem;
+        background: var(--primary); color: #fff;
+        font-weight: 600; text-decoration: none; letter-spacing: -0.02em;
+        border-radius: var(--radius);
         transition: background-color 0.15s ease, transform 0.15s ease;
       }
-      .cta:hover { background: var(--accent-ink); color: #fff; transform: translateY(-1px); }
+      .cta:hover { background: var(--primary-ink); color: #fff; transform: translateY(-1px); }
       .cta.ghost {
-        background: transparent; color: var(--accent);
-        border: 1px solid var(--accent);
+        background: var(--surface); color: var(--ink);
+        border: 1px solid #d7c9ba;
       }
-      .cta.ghost:hover { background: var(--accent); color: #fff; }
+      .cta.ghost:hover { background: var(--soft); border-color: var(--accent); color: var(--accent); }
       .cta-sub { margin: 0; font-size: 0.92rem; color: var(--ink-soft); }
       .cta-sub a { color: var(--ink-soft); }
       .cta-sub a:hover { color: var(--accent); }
@@ -524,12 +710,12 @@ const isCurrent = (href: string) =>
         padding: 1.1rem 1.15rem;
         background: var(--surface);
         border: 1px solid var(--line-soft);
-        border-radius: 6px;
+        border-radius: var(--radius);
         transition: border-color 0.15s ease, box-shadow 0.15s ease;
       }
       .card:has(a):hover {
         border-color: var(--line);
-        box-shadow: 0 1px 3px rgb(34 50 42 / 0.06);
+        box-shadow: 0 1px 3px rgb(52 39 31 / 0.06);
       }
       .card strong {
         display: block;
@@ -591,7 +777,7 @@ const isCurrent = (href: string) =>
         counter-increment: step; position: relative;
         padding: 1.1rem 1.15rem 1.1rem 3rem;
         background: var(--surface);
-        border: 1px solid var(--line-soft); border-radius: 6px;
+        border: 1px solid var(--line-soft); border-radius: var(--radius);
       }
       .steps li::before {
         content: counter(step);
@@ -704,51 +890,62 @@ const isCurrent = (href: string) =>
         background: var(--sunk);
       }
 
-      /* ── 푸터 ─────────────────────────────────────────────── */
+      /* ── 푸터 — 짙은 갈색 ────────────────────────────────── */
       .site-footer {
-        border-top: 1px solid var(--line);
-        background: var(--sunk);
+        background: var(--foot);
+        color: #d9cbbb;
       }
+      .site-footer a { color: #efe4d6; }
+      .site-footer a:hover { color: var(--honey); }
       .footer-grid {
-        max-width: var(--w); margin: 0 auto;
-        padding: 2.5rem var(--pad) 1.75rem;
-        display: grid; grid-template-columns: 1fr 1fr; gap: 1.75rem 1.5rem;
+        max-width: var(--shell); margin: 0 auto;
+        padding: 3.5rem var(--pad) 2.25rem;
+        display: grid; grid-template-columns: 1fr 1fr; gap: 1.9rem 1.5rem;
       }
-      @media (min-width: 34rem) {
-        .footer-grid { grid-template-columns: repeat(3, 1fr); }
+      @media (min-width: 46rem) {
+        .footer-grid { grid-template-columns: 1.3fr repeat(3, 1fr); gap: 2rem; }
       }
+      .footer-brand { grid-column: 1 / -1; }
+      @media (min-width: 46rem) { .footer-brand { grid-column: auto; } }
+      .footer-brand .footer-name { font-size: 1.12rem; margin: 0 0 0.6rem; }
+      .footer-brand p { margin: 0 0 0.3rem; font-size: 0.88rem; line-height: 1.75; }
       .footer-h {
-        margin: 0 0 0.6rem;
-        font-family: var(--sans); font-size: 0.95rem; font-weight: 700;
-        color: var(--accent);
+        margin: 0 0 0.75rem;
+        font-family: var(--sans); font-size: 0.88rem; font-weight: 600;
+        letter-spacing: 0.02em; color: var(--honey);
       }
       .footer-col ul { list-style: none; margin: 0; padding: 0; }
-      .footer-col li { margin-bottom: 0.4rem; }
-      .footer-col a {
-        font-size: 0.92rem; color: var(--ink-soft); text-decoration: none;
-      }
-      .footer-col a:hover { color: var(--accent); }
+      .footer-col li { margin-bottom: 0.45rem; }
+      .footer-col a { font-size: 0.9rem; color: #d9cbbb; text-decoration: none; }
+      .footer-col a:hover { color: #fff; }
 
       .footer-base {
-        max-width: var(--w); margin: 0 auto;
+        max-width: var(--shell); margin: 0 auto;
         padding: 1.5rem var(--pad) 3rem;
-        border-top: 1px solid var(--line);
-        font-size: 0.9rem; color: var(--ink-soft);
+        border-top: 1px solid rgb(255 255 255 / 0.12);
+        font-size: 0.86rem; color: #bfae9c;
       }
-      .footer-base p { margin: 0 0 0.3rem; }
-      .footer-name { font-family: var(--head); font-weight: 700; color: var(--ink); }
-      .footer-actions { display: flex; gap: 1.25rem; flex-wrap: wrap; margin-top: 0.9rem; }
-      .footer-actions a { font-weight: 600; color: var(--ink); }
-      .footer-ai { margin-top: 0.6rem !important; font-size: 0.86rem; }
+      .footer-base p { margin: 0 0 0.35rem; }
+      .footer-name { font-family: var(--head); font-weight: 650; color: #fff; letter-spacing: -0.03em; }
+      .footer-actions { display: flex; gap: 1.25rem; flex-wrap: wrap; margin: 0 0 0.8rem !important; }
+      .footer-actions a { font-weight: 600; color: #fff; text-decoration: none; }
+      .footer-ai { font-size: 0.86rem; }
       .footer-ai .nowrap { white-space: nowrap; }
+      .footer-notice { margin-top: 0.9rem !important; font-size: 0.8rem; color: #a8968a; }
       /* 시범 운영 같은 단계 표시. 꼬리말·오시는 길·FAQ 에서 함께 씁니다 */
       .badge-stage {
         display: inline-block; margin-left: 0.4rem; padding: 0.05rem 0.5rem;
         font-family: var(--sans); font-size: 0.72rem; font-weight: 600;
         letter-spacing: 0.02em; line-height: 1.6; vertical-align: 0.08em;
-        color: var(--olive); border: 1px solid var(--line); border-radius: 999px;
+        color: var(--eyebrow); border: 1px solid var(--line); border-radius: 999px;
         background: var(--surface); white-space: nowrap;
       }
+      /* PC 에서는 오른쪽 세로 예약 바(약 5.2rem)와 겹치지 않게 */
+      @media (min-width: 62rem) {
+        .header-inner { padding-inline: 2.2rem; }
+        .footer-grid, .footer-base { max-width: min(var(--shell), calc(100% - 13rem)); padding-inline: 0; }
+      }
+      .site-footer .badge-stage { color: var(--honey); background: transparent; border-color: rgb(255 255 255 / 0.25); }
 
       @media (max-width: 34rem) {
         html { font-size: 16.5px; }
@@ -756,8 +953,9 @@ const isCurrent = (href: string) =>
            'SIHO KOREAN MEDICINE CLINIC' 이 두 줄로 접히는 폭을 낮춥니다. */
         .brand { gap: 0.4rem; }
         .brand-mark { width: 2rem; height: 2rem; }
-        h1 { font-size: 1.6rem; }
-        .hero h1 { font-size: 1.55rem; }
+        .brand-ko { font-size: 1.18rem; }
+        h1 { font-size: 1.68rem; }
+        .hero h1 { font-size: 1.6rem; }
         .statement { font-size: 1.04rem; }
         .steps li { padding: 1rem 1rem 1rem 2.7rem; }
         .table-wrap table { font-size: 0.88rem; }

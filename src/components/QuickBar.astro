@@ -3,7 +3,8 @@
 //
 //  - 넓은 화면(62rem 이상): 오른쪽 가운데에 세로로 뜨는 동그란 버튼
 //    (네이버 예약 · 카카오톡 · 전화 · 맨 위로)
-//  - 좁은 화면: 화면 아래에 붙는 세 칸 띠 (전화 · 카카오톡 · 진료 예약)
+//  - 좁은 화면: 화면 아래에 붙는 네 칸 띠 (전화 예약 · 카카오톡 · 네이버 예약
+//    · 진료 안내). 아이콘 아래 글자.
 //
 // 모바일 띠가 꼬리말을 가리지 않도록 body 아래에 띠 높이만큼 여백을 둡니다.
 // 자기 띠가 따로 있는 페이지(공진단 — 비대면 진료 문의)는 Base 에
@@ -23,7 +24,13 @@ const icon = {
   phone:
     '<path d="M8.6 4.8 6.4 5.6c-1 .4-1.5 1.5-1.2 2.5 1.7 5.3 5.5 9.1 10.7 10.7 1 .3 2.1-.2 2.5-1.2l.8-2.2-3.6-1.9-1.6 1.6c-2.1-1-3.8-2.7-4.8-4.8l1.6-1.6z"/>',
   up: '<path d="M12 18.5v-12M6.5 12 12 6.5l5.5 5.5"/>',
+  pin: '<path d="M12 20s6-5.4 6-10a6 6 0 1 0-12 0c0 4.6 6 10 6 10z"/><circle cx="12" cy="10" r="2.2"/>',
 };
+// 카카오톡 · 네이버는 공식 채널로 가는 링크라 각 서비스의 색을 씁니다
+const kakao =
+  '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect width="24" height="24" rx="6" fill="#FEE500"/><path d="M12 5.6c-3.9 0-7 2.4-7 5.4 0 1.9 1.3 3.6 3.2 4.6l-.7 2.6c-.1.3.2.5.4.3l3-2c.4 0 .7.1 1.1.1 3.9 0 7-2.4 7-5.5S15.9 5.6 12 5.6z" fill="#3A1D1D"/></svg>';
+const naver =
+  '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect width="24" height="24" rx="6" fill="#03C75A"/><path d="M13.6 12.4 10.2 7.5H7.5v9h2.9v-4.9l3.4 4.9h2.7v-9h-2.9z" fill="#fff"/></svg>';
 const Svg = (d: string) =>
   `<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
 ---
@@ -49,17 +56,21 @@ const Svg = (d: string) =>
 
 {mobileBar && (
   <nav class="qb-m" aria-label="예약 · 문의">
-    <a href={`tel:${clinic.phone}`}>
+    <a class="qb-m-main" href={`tel:${clinic.phone}`}>
       <Fragment set:html={Svg(icon.phone)} />
-      <span>전화</span>
+      <span>전화 예약</span>
     </a>
     <a href={clinic.links.kakaoChannel}>
-      <Fragment set:html={Svg(icon.chat)} />
-      <span>카카오톡</span>
+      <Fragment set:html={kakao} />
+      <span>카카오톡 상담</span>
     </a>
-    <a class="qb-m-main" href={clinic.links.naverBooking}>
-      <Fragment set:html={Svg(icon.calendar)} />
-      <span>진료 예약</span>
+    <a href={clinic.links.naverBooking}>
+      <Fragment set:html={naver} />
+      <span>네이버 예약</span>
+    </a>
+    <a href="/contact/">
+      <Fragment set:html={Svg(icon.pin)} />
+      <span>진료 안내</span>
     </a>
   </nav>
 )}
@@ -90,7 +101,7 @@ const Svg = (d: string) =>
     gap: 0.2rem;
     background: var(--surface);
     border: 1px solid var(--line);
-    box-shadow: 0 3px 12px rgb(41 43 40 / 0.07);
+    box-shadow: 0 3px 12px rgb(52 39 31 / 0.08);
     color: var(--ink);
     text-decoration: none;
     font-family: var(--sans);
@@ -103,11 +114,11 @@ const Svg = (d: string) =>
   }
   .qb-btn:hover { border-color: var(--accent); color: var(--accent); }
   .qb-main {
-    background: var(--accent);
-    border-color: var(--accent);
+    background: var(--primary);
+    border-color: var(--primary);
     color: #fff;
   }
-  .qb-main:hover { background: var(--accent-ink); color: #fff; }
+  .qb-main:hover { background: var(--primary-ink); color: #fff; }
   .qb-up {
     width: 3.1rem;
     height: 3.1rem;
@@ -122,9 +133,9 @@ const Svg = (d: string) =>
     top: 50%;
     transform: translateY(-50%);
     padding: 0.45rem 0.75rem;
-    background: var(--ink);
+    background: var(--primary);
     color: #fff;
-    border-radius: 4px;
+    border-radius: var(--radius);
     font-style: normal;
     font-size: 0.86rem;
     font-weight: 600;
@@ -137,7 +148,7 @@ const Svg = (d: string) =>
   .qb-tel:hover .qb-tip,
   .qb-tel:focus-visible .qb-tip { opacity: 1; }
 
-  /* ── 좁은 화면: 아래 세 칸 띠 ────────────────────────── */
+  /* ── 좁은 화면: 아래 네 칸 띠 ────────────────────────── */
   .qb-m { display: none; }
   @media (max-width: 61.99rem) {
     .qb-m {
@@ -145,31 +156,32 @@ const Svg = (d: string) =>
       z-index: 60;
       inset: auto 0 0 0;
       display: grid;
-      grid-template-columns: 1fr 1fr 1.35fr;
+      grid-template-columns: repeat(4, 1fr);
       background: var(--surface);
       border-top: 1px solid var(--line);
       padding-bottom: env(safe-area-inset-bottom, 0px);
     }
     .qb-m a {
       display: flex;
+      flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 0.4rem;
-      height: 3.5rem;
+      gap: 0.22rem;
+      height: 3.9rem;
       color: var(--ink);
       text-decoration: none;
       font-family: var(--sans);
-      font-size: 0.95rem;
+      font-size: 0.74rem;
       font-weight: 600;
+      letter-spacing: -0.03em;
     }
-    .qb-m a + a { border-left: 1px solid var(--line-soft); }
+    .qb-m a :global(svg) { width: 22px; height: 22px; }
     .qb-m .qb-m-main {
-      background: var(--accent);
+      background: var(--primary);
       color: #fff;
-      border-left: 0;
     }
     :global(body:has(.qb-m)) {
-      padding-bottom: calc(3.5rem + env(safe-area-inset-bottom, 0px));
+      padding-bottom: calc(3.9rem + env(safe-area-inset-bottom, 0px));
     }
   }
 
