@@ -342,8 +342,8 @@ import ConsultButtons from '../../components/ConsultButtons.astro';
     /* 수험생 클리닉 페이지와 같은 토큰·리듬을 씁니다. */
     .hero,
     .sec {
-      --surface: #fbfcfa;
-      --sunk: #edf0e9;
+      --surface: #fffefa;
+      --sunk: #f1ebe2;
     }
     .sec { margin-top: 3.5rem; }
     .sec > p { max-width: 34rem; margin: 0 0 1rem; }
@@ -358,27 +358,20 @@ import ConsultButtons from '../../components/ConsultButtons.astro';
     .band > h2:first-child { margin-top: 0; }
 
     .hero { margin-bottom: 1rem; }
-    .eyebrow {
-      margin: 0 0 0.75rem;
-      font-size: 0.82rem;
-      font-weight: 600;
-      letter-spacing: 0.12em;
-      color: var(--accent);
-    }
     .hero .lead { margin: 0 0 1rem; }
 
     .cta-row { margin: 1.75rem 0 0.75rem; }
     .cta {
       display: inline-block;
       padding: 0.75rem 1.6rem;
-      background: var(--accent);
+      background: var(--primary);
       color: var(--paper);
       font-weight: 600;
       text-decoration: none;
-      border-radius: 2px;
+      border-radius: var(--radius);
       transition: background-color 0.15s ease;
     }
-    .cta:hover { background: #7d561a; color: var(--paper); }
+    .cta:hover { background: var(--primary-ink); color: var(--paper); }
     .cta-sub { margin: 0; font-size: 0.92rem; color: var(--ink-soft); }
     .cta-sub a { color: var(--ink-soft); }
     .cta-sub a:hover { color: var(--accent); }

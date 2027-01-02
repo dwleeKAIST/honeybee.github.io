@@ -10,7 +10,9 @@ Astro 기반 정적 사이트. Cloudflare Workers(정적 자산)에 연결되어
 - **보험한약 목록 수정**: `src/data/insurance-herbs.ts`
 - **주소/전화/링크/진료시간 수정**: `src/data/clinic.ts` (전 페이지 + JSON-LD에 반영됨). 진료시간을 고치면 `src/content/faq/opening-hours.md` 도 함께 고치세요 — 마크다운에서는 변수를 못 씁니다
 - **새 페이지**: `src/pages/*.astro`, 레이아웃은 `src/layouts/Base.astro` 사용
-- **폰트 변경**: `src/layouts/Base.astro` 의 `--sans`(본문)와 `--head`(제목) 두 변수. 지금은 둘 다 Noto Sans KR(SIL OFL, 무료)이며 Google Fonts 에서 `wght@400..800` 가변 폰트 한 벌로 받습니다. 굵기를 `400;500;700` 처럼 나열해 받으면 내려받는 파일이 다섯 배가 되니 범위(`..`) 표기를 유지하세요
+- **폰트 변경**: `src/layouts/Base.astro` 의 `--sans`(본문)와 `--head`(제목) 두 변수. 지금은 둘 다 Pretendard(SIL OFL 1.1, 무료)이며 jsDelivr 에서 버전을 고정한 가변 폰트 한 벌(`pretendard@v1.3.9/…/pretendardvariable-dynamic-subset.min.css`)로 받습니다. dynamic-subset 은 화면에 나온 글자 묶음만 내려받으니 굵기별 파일을 따로 붙이지 마세요
+- **색**: `src/layouts/Base.astro` 의 `:root` 에 모여 있습니다(아이보리 `--paper`, 짙은 갈색 글자 `--ink`, 주 버튼 `--primary`, 어두운 띠 `--cocoa`·`--cocoa-2`, 어두운 띠 위 라벨 `--honey`, 꼬리말 `--foot`). 페이지에 색을 직접 적지 말고 이 변수를 쓰세요
+- **주 메뉴**: `src/layouts/Base.astro` 의 `nav` 배열(묶음 여섯 개). PC 에서는 마우스를 올리면 펼쳐지고, 모바일에서는 '메뉴' 버튼으로 엽니다
 - **탕전 실적 띠에 한약 종류 추가**: `src/data/decoction-labels.json` — 포탈의 분류를 공개 이름으로 바꾸는 표. 등록된 것만 표시되고 나머지는 버립니다. 자세한 내용은 README 참고
 - **휴진일·공휴일 (실시간 진료 상태)**: `src/data/clinic.ts` 의 `closedDates`(휴진하는 날)와 `publicHolidays`(공휴일). 매년 12월에 다음 해 공휴일을 추가하세요. 표시는 `src/components/OpenStatus.astro`
 - **원내 장비표**: `src/data/equipment.ts` → `/skin-care/#equipment`, `/pain/#equipment`. 제조사·제조국·인허가는 확인된 값만 적으세요. 한 줄이라도 채우면 그 열이 표에 나타납니다

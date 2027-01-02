@@ -505,8 +505,8 @@ import ConsultButtons from '../../components/ConsultButtons.astro';
      */
     .hero,
     .sec {
-      --surface: #fbfcfa; /* paper보다 한 단계 밝은 면 — 카드 */
-      --sunk: #edf0e9; /* paper보다 한 단계 가라앉은 면 — 띠 배경 */
+      --surface: #fffefa; /* paper보다 한 단계 밝은 면 — 카드 */
+      --sunk: #f1ebe2; /* paper보다 한 단계 가라앉은 면 — 띠 배경 */
     }
 
     /* ── 공통 리듬 ── */
@@ -528,27 +528,20 @@ import ConsultButtons from '../../components/ConsultButtons.astro';
 
     /* ── 히어로 ── */
     .hero { margin-bottom: 1rem; }
-    .eyebrow {
-      margin: 0 0 0.75rem;
-      font-size: 0.82rem;
-      font-weight: 600;
-      letter-spacing: 0.12em;
-      color: var(--accent);
-    }
     .hero .lead { margin: 0 0 1rem; }
 
     .cta-row { margin: 1.75rem 0 0.75rem; }
     .cta {
       display: inline-block;
       padding: 0.75rem 1.6rem;
-      background: var(--accent);
+      background: var(--primary);
       color: var(--paper);
       font-weight: 600;
       text-decoration: none;
-      border-radius: 2px;
+      border-radius: var(--radius);
       transition: background-color 0.15s ease;
     }
-    .cta:hover { background: #7d561a; color: var(--paper); }
+    .cta:hover { background: var(--primary-ink); color: var(--paper); }
     .cta-sub { margin: 0; font-size: 0.92rem; color: var(--ink-soft); }
     .cta-sub a { color: var(--ink-soft); }
     .cta-sub a:hover { color: var(--accent); }
@@ -584,7 +577,7 @@ import ConsultButtons from '../../components/ConsultButtons.astro';
     }
     .problem:hover {
       border-color: var(--accent);
-      background: rgba(154, 107, 31, 0.05);
+      background: rgba(128, 87, 55, 0.05);
     }
     .problem-title {
       font-family: var(--head);
